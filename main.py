@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import StreamingResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -148,12 +148,10 @@ async def update_system():
         # A. Update PIP - Ensure we have the latest pip to avoid warnings/issues
         proc_pip = run_pip(["install", "--upgrade", "--no-input", "pip"])
         
-        # B. Force Reinstall Semgrep (Uninstall first to avoid prompts/conflicts)
-        # Ignore errors on uninstall (package might not be there)
-        run_pip(["uninstall", "-y", "semgrep"])
-        run_pip(["uninstall", "-y", "pip-audit"])
+        # B. Safety Update - Never uninstall first in air-gapped systems!
+        # Just run upgrade. If offline, it fails safely preserving the existing engine.
         
-        # C. Fresh Install - Always get the latest stable versions
+        # C. Fresh Install / Upgrade - Try to get the latest stable versions
         proc_semgrep = run_pip(["install", "--no-input", "--no-warn-script-location", "--upgrade", "semgrep"])
         proc_audit = run_pip(["install", "--no-input", "--no-warn-script-location", "--upgrade", "pip-audit"])
 
@@ -206,7 +204,15 @@ async def update_system():
              except Exception as e:
                  ver_msg += f" | [Self-Test: ERROR {str(e)}]"
 
-             return {"status": "success", "message": f"Updates installed successfully! {ver_msg}"}
+             # --- POST-UPDATE ENGINE HEALTH CHECK ---
+             # Immediately verify all engines are responding after the update
+             engine_health = health_check()
+             health_summary = " | ".join([
+                 f"{e['name'].split(' ')[0]}: {'✓' if e['status']=='ok' else '✗ '+e.get('detail','broken')}"
+                 for e in engine_health["engines"]
+             ])
+             
+             return {"status": "success", "message": f"Updates installed successfully! {ver_msg} | Engine Check: {health_summary}", "health": engine_health}
         else:
              err_msg = ""
              if proc_semgrep.returncode != 0: 
@@ -286,9 +292,52 @@ def browse_path(type: str = "folder"):
     except Exception as e:
         return {"error": str(e)}
 
-@app.post("/api/update")
-def update_rules():
-    return {"status": scanner.update_rules()}
+@app.get("/api/health")
+def health_check():
+    """
+    Verifica attiva lo stato di tutti i motori di scansione.
+    Usato dalla UI per il pannello 'Engine Status' e chiamato automaticamente dopo ogni update.
+    """
+    import shutil
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    venv_scripts = os.path.join(base_dir, "venv", "Scripts")
+
+    def check_engine(cmd, name):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=10)
+            if r.returncode == 0:
+                version = (r.stdout or r.stderr).strip().splitlines()[0]
+                return {"name": name, "status": "ok", "version": version}
+            else:
+                return {"name": name, "status": "error", "version": None, "detail": (r.stderr or r.stdout).strip()[:200]}
+        except FileNotFoundError:
+            return {"name": name, "status": "missing", "version": None, "detail": f"{cmd[0]} not found"}
+        except Exception as e:
+            return {"name": name, "status": "error", "version": None, "detail": str(e)}
+
+    semgrep_exe = os.path.join(venv_scripts, "semgrep.exe")
+    pip_audit_exe = os.path.join(venv_scripts, "pip-audit.exe")
+    trivy_exe = os.path.join(base_dir, "trivy.exe")
+    gitleaks_exe = os.path.join(base_dir, "gitleaks.exe")
+
+    results = [
+        check_engine([semgrep_exe, "--version"], "Semgrep (SAST)"),
+        check_engine([pip_audit_exe, "--version"], "pip-audit (SCA)"),
+        check_engine([trivy_exe, "--version"], "Trivy (IaC/Container)"),
+        check_engine([gitleaks_exe, "version"], "Gitleaks (Secrets)"),
+    ]
+
+    all_ok = all(r["status"] == "ok" for r in results)
+    return {
+        "overall": "ok" if all_ok else "degraded",
+        "engines": results
+    }
+
+
+
 
 @app.get("/api/config")
 async def get_config():

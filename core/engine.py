@@ -244,9 +244,13 @@ class StreamingScanner:
             temp_req = os.path.join(temp_dir, "requirements.txt")
             shutil.copy(file_path, temp_req)
             
-            cmd = [self.trivy_exe, "fs", temp_dir, "--scanners", "vuln", "--format", "json"]
+            cmd = [self.trivy_exe, "fs", temp_dir, "--scanners", "vuln", "--skip-db-update", "--format", "json"]
             result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
             
+            if not result.stdout:
+                cmd_str = " ".join(f'"{c}"' if " " in c else c for c in cmd)
+                result = subprocess.run(cmd_str, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=True)
+                
             shutil.rmtree(temp_dir)
             
             if not result.stdout: return []
@@ -321,6 +325,15 @@ class StreamingScanner:
                 rule_id = r.get("check_id", "").lower()
                 extra = r.get("extra", {})
                 severity = extra.get("severity", "INFO")
+                
+                # Map Semgrep native severities to Enterprise Severities
+                if severity == "WARNING":
+                    severity = "MEDIUM"
+                    r["extra"]["severity"] = "MEDIUM"
+                elif severity == "INFO":
+                    severity = "LOW"
+                    r["extra"]["severity"] = "LOW"
+
                 metadata = extra.get("metadata", {})
                 
                 # 1. Explicit Metadata Override (Highest Priority)
@@ -380,14 +393,16 @@ class StreamingScanner:
         if not self.trivy_exe: return []
         try:
             print(f"DEBUG: Running Trivy on {target_path}")
-            # Use --scanners secret,vuln,config (misconfig)
-            cmd = [self.trivy_exe, "fs", "--scanners", "secret,vuln,config", "--format", "json", target_path]
+            # Use --scanners secret,vuln,config (misconfig) and ensure offline mode
+            cmd = [self.trivy_exe, "fs", "--scanners", "secret,vuln,config", "--skip-db-update", "--format", "json", target_path]
+            
             # Use shell=True for Windows safety sometimes, but try without first as it's a binary
             result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
             
             if not result.stdout:
-                # Try shell=True fallback
-                result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=True)
+                # Try shell=True fallback by safely joining the command array to avoid string truncation
+                cmd_str = " ".join(f'"{c}"' if " " in c else c for c in cmd)
+                result = subprocess.run(cmd_str, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=True)
             
             if not result.stdout:
                  print(f"DEBUG: Trivy failed. Stderr: {result.stderr}")
@@ -446,19 +461,15 @@ class StreamingScanner:
                 print(f"DEBUG: SCA Scanning {req_file}")
                 # Audit specific file
                 cmd = ["pip-audit", "-r", req_file, "-f", "json"]
-                # pip-audit might fail if packages not installed, but we want to check DB for versions mentioned
-                # Actually pip-audit default needs env? No, -r checks the file against vuln DB.
-                # But pip-audit requires packages to be installed to fully verify? 
-                # Let's hope basic requirement scanning works without install if using --desc?
-                # Default pip-audit behavior checks environment. 
-                # To check just file versions against DB without install, we might need a different flag or tool, 
-                # but pip-audit usually tries to resolve.
-                # User said: "Legge le versioni specifiche... e le confronta... Trova librerie obsolete anche se non le hai installate."
-                # This implies pip-audit is capable or we were using 'safety' or similar?
-                # Let's assume standard pip-audit logic we had before.
                 
-                result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=True)
+                # Windows safe subprocess execution (remove shell=True which drops arguments on list inputs)
+                result = subprocess.run(cmd, capture_output=True, text=True, encoding='utf-8', errors='replace')
                 
+                if not result.stdout and result.returncode != 0:
+                    # Fallback string-based shell mode if PATH is broken
+                    cmd_str = f'pip-audit -r "{req_file}" -f json'
+                    result = subprocess.run(cmd_str, capture_output=True, text=True, encoding='utf-8', errors='replace', shell=True)
+
                 if result.stdout:
                     try:
                         data = json.loads(result.stdout)
