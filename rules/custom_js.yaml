@@ -1,0 +1,11 @@
+rules:
+  - id: prototype-pollution-loop
+    patterns:
+      - pattern-either:
+          - pattern: $TARGET[$KEY] = $SOURCE[$KEY]
+          - pattern: $TARGET[$KEY] = $VAL
+    message: "Potential Prototype Pollution: Assignment to a key from an external source without validation. Ensure 'key' is not '__proto__', 'constructor', or 'prototype'."
+    languages: [javascript, typescript]
+    severity: CRITICAL
+    metadata:
+      impact: CRITICAL

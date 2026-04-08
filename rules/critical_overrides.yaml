@@ -1,0 +1,45 @@
+rules:
+  - id: node-eval-injection-critical
+    patterns:
+      - pattern: eval(...)
+    message: "CRITICAL RCE DETECTED: Remote Code Execution via eval() su Node.js. Un attaccante può prendere il controllo del server."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      cwe: "CWE-94"
+      category: "security"
+
+  # --- JAVA CRITICAL OVERRIDES ---
+  - id: java.lang.security.audit.object-deserialization
+    patterns:
+      - pattern: $X.readObject(...)
+    message: "CRITICAL: Object Deserialization DETECTED. User-controlled deserialization can lead to RCE. Ensure trust or use signed data."
+    languages: [java]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+
+  # --- NODE.JS CRITICAL OVERRIDES ---
+  - id: javascript.lang.security.audit.child-process.exec-vs-spawn # Generic exec
+    patterns:
+      - pattern: exec(...)
+    message: "CRITICAL: Command Injection Risk via exec(). Unsanitized inputs can lead to comprehensive system compromise."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+
+  # --- PYTHON CRITICAL OVERRIDES ---
+  # 2. PYTHON MASS ASSIGNMENT -> Da WARNING a CRITICAL/HIGH
+  # Motivo: user.update(**data) permette di sovrascrivere campi protetti (es. is_admin).
+  - id: python-mass-assignment-critical
+    patterns:
+      - pattern: $MODEL.update(**$DATA)
+      - pattern-not: $MODEL.update(key=$VAL, ...)
+    message: "[CRITICAL OVERRIDE] Mass Assignment rilevato. Possibile Privilege Escalation (es. sovrascrittura is_admin)."
+    severity: ERROR
+    languages: [python]
+    metadata:
+      impact: CRITICAL
+

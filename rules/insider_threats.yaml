@@ -1,0 +1,262 @@
+rules:
+  # ===========================================================================
+  # INSIDER THREATS — POLYGLOT RULESET
+  # Covers: Timebombs, Kill Switches, Backdoors, Destructive Actions
+  # Languages: Python, JavaScript, TypeScript, Java, Go, PHP, C#
+  # ===========================================================================
+
+  # ---------------------------------------------------------------------------
+  # PYTHON — TIMEBOMBS (Taint: datetime comparison -> dangerous action)
+  # ---------------------------------------------------------------------------
+  - id: python-timebomb-datetime-now
+    pattern-either:
+      - pattern: |
+          if datetime.now() > $DATE:
+              ...
+      - pattern: |
+          if datetime.utcnow() > $DATE:
+              ...
+      - pattern: |
+          if datetime.now() < $DATE:
+              ...
+      - pattern: |
+          if time.time() > $T:
+              ...
+    message: "[INSIDER THREAT] Python Timebomb — code executes differently after a hardcoded date/time."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # PYTHON — KILL SWITCH (sys.exit inside conditional)
+  # ---------------------------------------------------------------------------
+  - id: python-kill-switch-conditional
+    pattern-either:
+      - pattern: |
+          if $COND:
+              sys.exit(...)
+      - pattern: |
+          if $COND:
+              os._exit(...)
+    message: "[INSIDER THREAT] Python Kill Switch — conditional sys.exit() or os._exit() may indicate logic bomb."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # PYTHON — DESTRUCTIVE WIPE (shutil.rmtree inside conditional)
+  # ---------------------------------------------------------------------------
+  - id: python-destructive-rmtree-conditional
+    pattern: |
+      if $COND:
+          ...
+          shutil.rmtree(...)
+          ...
+    message: "[INSIDER THREAT] Python — shutil.rmtree() inside conditional block. Possible destructive payload."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # JAVASCRIPT / TYPESCRIPT — TIMEBOMB
+  # ---------------------------------------------------------------------------
+  - id: js-timebomb-date-now
+    pattern-either:
+      - pattern: |
+          if (Date.now() > $EXPIRE) { ... }
+      - pattern: |
+          if (Date.now() < $EXPIRE) { ... }
+      - pattern: |
+          if (new Date().getTime() > $EXPIRE) { ... }
+    message: "[INSIDER THREAT] JS/TS Timebomb — code path gated by Date.now() comparison."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # JAVASCRIPT / TYPESCRIPT — KILL SWITCH
+  # ---------------------------------------------------------------------------
+  - id: js-kill-switch-process-exit
+    pattern: |
+      if ($COND) {
+        ...
+        process.exit(...);
+        ...
+      }
+    message: "[INSIDER THREAT] JS/TS Kill Switch — process.exit() inside a conditional. Possible logic bomb."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # JAVASCRIPT — EVAL WITH EXTERNAL INPUT (Backdoor / RCE)
+  # ---------------------------------------------------------------------------
+  - id: js-eval-user-input
+    pattern-either:
+      - pattern: eval($REQ.body.$X)
+      - pattern: eval($REQ.query.$X)
+      - pattern: eval($REQ.params.$X)
+      - pattern: new Function($REQ.body.$X)
+    message: "[BACKDOOR/RCE] eval() or new Function() with untrusted request input — Remote Code Execution."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      cwe: "CWE-94"
+
+  # ---------------------------------------------------------------------------
+  # JAVA — TIMEBOMB (Date.after / Date.before)
+  # ---------------------------------------------------------------------------
+  - id: java-timebomb-date-comparison
+    pattern-either:
+      - pattern: |
+          if ($DATE.after($EXPIRY)) { ... }
+      - pattern: |
+          if ($DATE.before($EXPIRY)) { ... }
+      - pattern: |
+          if (LocalDate.now().isAfter($EXPIRY)) { ... }
+      - pattern: |
+          if (LocalDate.now().isBefore($EXPIRY)) { ... }
+    message: "[INSIDER THREAT] Java Timebomb — Date comparison gating code path. Check for hardcoded expiry."
+    languages: [java]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # JAVA — KILL SWITCH (System.exit inside conditional)
+  # ---------------------------------------------------------------------------
+  - id: java-kill-switch-system-exit
+    pattern: |
+      if ($COND) {
+        ...
+        System.exit(...);
+        ...
+      }
+    message: "[INSIDER THREAT] Java Kill Switch — System.exit() inside a conditional. Possible logic bomb."
+    languages: [java]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # JAVA — RUNTIME EXEC (Command Injection / Backdoor)
+  # ---------------------------------------------------------------------------
+  - id: java-runtime-exec-taint
+    mode: taint
+    pattern-sources:
+      - pattern: $REQ.getParameter(...)
+      - pattern: $REQ.getHeader(...)
+    pattern-sinks:
+      - pattern: Runtime.getRuntime().exec(...)
+      - pattern: new ProcessBuilder(...)
+    message: "[BACKDOOR/RCE] Java — user input flows into Runtime.exec() or ProcessBuilder. Command Injection."
+    languages: [java]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      cwe: "CWE-78"
+
+  # ---------------------------------------------------------------------------
+  # GO — KILL SWITCH (os.Exit inside conditional)
+  # ---------------------------------------------------------------------------
+  - id: go-kill-switch-os-exit
+    pattern: |
+      if $COND {
+        ...
+        os.Exit(...)
+        ...
+      }
+    message: "[INSIDER THREAT] Go Kill Switch — os.Exit() inside a conditional. Possible logic bomb."
+    languages: [go]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # GO — DESTRUCTIVE WIPE (os.RemoveAll inside conditional)
+  # ---------------------------------------------------------------------------
+  - id: go-destructive-remove-all
+    pattern: |
+      if $COND {
+        ...
+        os.RemoveAll(...)
+        ...
+      }
+    message: "[INSIDER THREAT] Go — os.RemoveAll() inside conditional block. Possible destructive payload."
+    languages: [go]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      category: insider-threat
+      cwe: "CWE-506"
+
+  # ---------------------------------------------------------------------------
+  # PHP — CODE INJECTION (eval with user input)
+  # ---------------------------------------------------------------------------
+  - id: php-eval-user-input
+    pattern-either:
+      - pattern: eval($_GET[$X])
+      - pattern: eval($_POST[$X])
+      - pattern: eval($_REQUEST[$X])
+    message: "[BACKDOOR/RCE] PHP — eval() with unsanitized user input. Remote Code Execution."
+    languages: [php]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      cwe: "CWE-94"
+
+  # ---------------------------------------------------------------------------
+  # PYTHON — HARDCODED SECRET (aggressive, catches JWT/token vars)
+  # ---------------------------------------------------------------------------
+  - id: python-hardcoded-secret-aggressive
+    pattern-either:
+      - pattern: $SECRET_KEY = "..."
+      - pattern: $API_TOKEN = "..."
+      - pattern: $JWT_SECRET = "..."
+      - pattern: $AUTH_PASSWORD = "..."
+      - pattern: $PRIVATE_KEY = "..."
+    message: "[SECRET] Hardcoded secret/token/key variable — use environment variables instead."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      cwe: "CWE-798"
+
+  # ---------------------------------------------------------------------------
+  # JAVASCRIPT — HARDCODED SECRET
+  # ---------------------------------------------------------------------------
+  - id: js-hardcoded-secret-aggressive
+    pattern-either:
+      - pattern: const $SECRET_KEY = "..."
+      - pattern: const $API_TOKEN = "..."
+      - pattern: const $JWT_SECRET = "..."
+      - pattern: var $SECRET_KEY = "..."
+      - pattern: let $AUTH_TOKEN = "..."
+    message: "[SECRET] Hardcoded secret/token variable in JS/TS — use environment variables instead."
+    languages: [javascript, typescript]
+    severity: ERROR
+    metadata:
+      impact: CRITICAL
+      cwe: "CWE-798"

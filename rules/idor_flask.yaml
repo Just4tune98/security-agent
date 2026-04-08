@@ -1,0 +1,23 @@
+rules:
+  - id: python-flask-potential-idor
+    mode: taint
+    pattern-sources:
+      - pattern: request.args.get(...)
+      - pattern: request.form.get(...)
+      - pattern: request.values.get(...)
+      - pattern: request.json.get(...)
+    pattern-sinks:
+      - pattern: $DB.get(...)
+      - pattern: $DB[...]
+    pattern-sanitizers:
+      - pattern: if current_user.id == ...
+    pattern-propagators:
+      - pattern: int($X)
+        from: $X
+        to: $X
+    message: "High Risk: Potential IDOR detected. User input is used to access data without an explicit authorization check."
+    languages: [python]
+    severity: ERROR
+    metadata:
+      cwe: "CWE-639"
+      category: "security"

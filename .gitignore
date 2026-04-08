@@ -1,0 +1,48 @@
+# Virtual environments
+venv/
+venv_old/
+venv_old_broken/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local Databases
+*.db
+
+# Large binaries / releases
+*.exe
+gitleaks.exe
+trivy.exe
+*.zip
+
+# Logs and verification outputs
+*.log
+debug_*.txt
+verify_*.txt
+dist_*.txt
+scan_ids_*.txt
+manual_*.txt
+deps_test.txt
+detection_log.txt
+
+# Temp Reports
+Report_*.pdf
+test_enterprise_report.pdf
+
+# Test / Benchmark / Temp folders
+test_bench*/
+temp_verification*/
+polyglot_bench/
+trivy_test/
+test_suite/
+test_sca*/
+test_taint*/
+
+# Build dirs
+dist/
+
+# CodeQL (huge binaries)
+codeql/

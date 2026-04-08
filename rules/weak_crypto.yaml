@@ -1,0 +1,13 @@
+rules:
+  - id: python-weak-randomness
+    pattern-either:
+      - pattern: random.randint(...)
+      - pattern: random.choice(...)
+      - pattern: random.random(...)
+    message: "Use of weak randomness in potential security context. 'random' is not cryptographically secure. Use 'secrets' module for tokens, passwords, or keys."
+    languages: [python]
+    severity: WARNING
+    metadata:
+      cwe: "CWE-338"
+      references:
+        - "https://docs.python.org/3/library/random.html"

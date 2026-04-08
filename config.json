@@ -1,0 +1,27 @@
+{
+    "engines": {
+        "python": true,
+        "js": true,
+        "java": true,
+        "go": true,
+        "csharp": true,
+        "docker": true,
+        "secrets": true,
+        "forensics": true
+    },
+    "exclusions": [
+        "node_modules",
+        ".venv",
+        ".git",
+        "__pycache__",
+        "target",
+        "vendor",
+        "build",
+        "dist",
+        "bin",
+        "obj"
+    ],
+    "company_name": "SyntaX Security Inc.",
+    "strict_mode": false,
+    "noise_filter": false
+}

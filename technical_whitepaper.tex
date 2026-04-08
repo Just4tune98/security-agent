@@ -1,0 +1,437 @@
+% =============================================================================
+% SyntaX Security Agent — Manuale Operatore (Operator Manual)
+% Version: 2.5 Enterprise
+% =============================================================================
+\documentclass[a4paper,12pt,twoside]{report}
+
+% ── Encoding & Language ──────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+
+% ── Fonts ────────────────────────────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Page Geometry ────────────────────────────────────────────────────────────
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3cm,
+  right=2.5cm,
+  headheight=15pt
+]{geometry}
+
+% ── Graphics & Colors ────────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{tikz}
+
+% ── Tables ───────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+
+% ── Lists ────────────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Code Listings ────────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  xleftmargin=2em,
+  framexleftmargin=1.5em,
+  tabsize=4,
+  captionpos=b
+}
+
+% ── Hyperlinks ───────────────────────────────────────────────────────────────
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  urlcolor=RoyalBlue,
+  citecolor=ForestGreen,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfstartview=FitH
+]{hyperref}
+
+% ── Headers & Footers ───────────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\textit{SyntaX Security Agent — Manuale Operatore}}
+\fancyhead[LO]{\textit{\nouppercase{\leftmark}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── Custom Commands ──────────────────────────────────────────────────────────
+\newcommand{\nota}[1]{%
+  \begin{center}
+  \fcolorbox{RoyalBlue}{RoyalBlue!8}{%
+    \begin{minipage}{0.9\textwidth}
+      \vspace{4pt}\textbf{\color{RoyalBlue}\faInfoCircle\ NOTA:} #1\vspace{4pt}
+    \end{minipage}
+  }
+  \end{center}
+}
+
+\newcommand{\attenzione}[1]{%
+  \begin{center}
+  \fcolorbox{BrickRed}{BrickRed!8}{%
+    \begin{minipage}{0.9\textwidth}
+      \vspace{4pt}\textbf{\color{BrickRed}$\triangle$ ATTENZIONE:} #1\vspace{4pt}
+    \end{minipage}
+  }
+  \end{center}
+}
+
+\newcommand{\suggerimento}[1]{%
+  \begin{center}
+  \fcolorbox{ForestGreen}{ForestGreen!8}{%
+    \begin{minipage}{0.9\textwidth}
+      \vspace{4pt}\textbf{\color{ForestGreen}\checkmark\ SUGGERIMENTO:} #1\vspace{4pt}
+    \end{minipage}
+  }
+  \end{center}
+}
+
+\newcommand{\percorso}[1]{\texttt{\color{RoyalBlue}#1}}
+\newcommand{\pulsante}[1]{\fbox{\small\textbf{#1}}}
+\newcommand{\menu}[1]{\textbf{\textsf{#1}}}
+
+% ── Title Info ───────────────────────────────────────────────────────────────
+\title{%
+  \vspace{-1cm}
+  {\Huge\bfseries SyntaX Security Agent}\\[0.3cm]
+  {\Large Manuale Operatore}\\[0.5cm]
+  {\large Versione 2.5 — Enterprise Edition}\\[1cm]
+  \includegraphics[width=0.3\textwidth]{img/dashboard.png}
+}
+\author{%
+  Direzione Centrale Polizia Criminale\\
+  Ufficio Protezione Dati\\[0.3cm]
+  \small Documento CONFIDENZIALE — Distribuzione Interna
+}
+\date{\today}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Copertina ────────────────────────────────────────────────────────────────
+\maketitle
+\thispagestyle{empty}
+\clearpage
+
+% ── Table of Contents ────────────────────────────────────────────────────────
+\tableofcontents
+\clearpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 1 — INTRODUZIONE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Introduzione}
+\label{ch:intro}
+
+\section{Panoramica del Prodotto}
+
+\textbf{SyntaX Security Agent} è uno strumento avanzato di analisi statica della sicurezza del codice sorgente (SAST — Static Application Security Testing), progettato per identificare vulnerabilità, difetti e problematiche di sicurezza all'interno di progetti software.
+
+L'applicazione integra molteplici motori di scansione in un'unica interfaccia web, consentendo all'operatore di eseguire analisi approfondite senza necessità di configurare singolarmente ciascuno strumento.
+
+\section{Motori di Analisi Integrati}
+
+Il sistema integra i seguenti motori di scansione:
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{Motore} & \textbf{Categoria} & \textbf{Funzione} \\
+\hline
+Semgrep & SAST & Analisi statica profonda per Python, JavaScript, Java. Rileva vulnerabilità nel codice sorgente tramite pattern matching avanzato. \\
+\hline
+pip-audit & SCA & Scansione delle dipendenze Python (Supply Chain). Identifica librerie con CVE note. \\
+\hline
+Trivy & IaC / Container & Analisi di Dockerfile, Kubernetes manifest, Terraform e container. \\
+\hline
+Gitleaks & Secrets & Rilevamento di API key, token, password e credenziali hardcoded nel codice e nella cronologia Git. \\
+\hline
+CodeQL & SAST Avanzato & Analisi semantica avanzata del codice (richiede configurazione separata). \\
+\hline
+Forensics & Custom & Rilevamento di logic bomb, timebomb e pattern sospetti tramite analisi AST personalizzata. \\
+\hline
+\end{tabularx}
+\caption{Motori di scansione integrati in SyntaX v2.5}
+\label{tab:engines}
+\end{table}
+
+\section{Requisiti di Sistema}
+
+\begin{itemize}[leftmargin=2cm]
+  \item \textbf{Sistema Operativo:} Windows 10/11 (64-bit)
+  \item \textbf{Python:} 3.10 o superiore
+  \item \textbf{RAM:} Minimo 4 GB (raccomandato 8 GB)
+  \item \textbf{Spazio disco:} Minimo 500 MB per l'installazione base
+  \item \textbf{Browser:} Chrome, Firefox o Edge (versione moderna)
+  \item \textbf{Rete:} Connessione Internet per aggiornamenti e download regole (per ambienti offline vedi sez. Laptop Attestato)
+\end{itemize}
+
+\section{Architettura}
+
+L'applicazione segue un'architettura client-server locale:
+
+\begin{itemize}
+  \item \textbf{Backend:} Server FastAPI (Python) con Uvicorn
+  \item \textbf{Frontend:} Interfaccia web Single-Page Application (SPA) servita localmente
+  \item \textbf{Database:} SQLite per la persistenza dei risultati
+  \item \textbf{Configurazione:} File JSON (\percorso{config.json})
+  \item \textbf{Comunicazione:} REST API + Server-Sent Events (SSE) per streaming in tempo reale
+\end{itemize}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 2 — INSTALLAZIONE E ON-SITE DEPLOYMENT
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Installazione e On-Site Deployment}
+\label{ch:install}
+
+\section{Portable On-Site Deployment (Laptop Attestato)}
+
+Negli scenari in cui gli analisti devono recarsi fisicamente presso l'ente verificato con elaboratori portatili pre-attestati (offline e sprovvisti di container runtime per motivi di policy di sicurezza), SyntaX adotta una strategia \textbf{Portable Native}:
+\begin{itemize}
+    \item \textbf{Package Builder (\percorso{make\_package.ps1}):} Dalla postazione di sviluppo compila un archivio zero-dependencies escludendo log, artefatti di build e database locali pregressi.
+    \item \textbf{Self-Bootstrapping (\percorso{INSTALL.bat} e \percorso{START.bat}):} Sul nuovo PC offline dell'ispezionatore, l'agent instanzia nativamente l'ambiente virtuale Python e predispone il motore, pronto per un audit subitaneo senza richiedere connessioni esterne.
+\end{itemize}
+Questo modello \textit{"Plug-and-Scan"} massimizza l'efficienza nelle ispezioni in loco.
+
+\section{Installazione da Archivio}
+
+Per installare SyntaX Security Agent a partire dal pacchetto portatile, seguire questi passaggi:
+
+\begin{enumerate}
+  \item \textbf{Estrarre l'archivio} protetto generato (\percorso{SyntaX\_SecurityAgent\_v2.5\_timestamp.zip}) nella cartella desiderata sul pc di ispezione.
+  \item \textbf{Eseguire} il file \percorso{INSTALL.bat} facendo doppio clic oppure da terminale:
+  \begin{lstlisting}[language=bash,numbers=none]
+INSTALL.bat
+  \end{lstlisting}
+  Lo script eseguirà automaticamente:
+  \begin{itemize}
+    \item Creazione dell'ambiente virtuale Python isolato (\percorso{venv})
+    \item Installazione offline/online delle dipendenze da \percorso{requirements.txt}
+  \end{itemize}
+  
+  \item Verificare la presenza degli \textbf{Strumenti aggiuntivi} (Binari):
+  \begin{itemize}
+    \item \textbf{Trivy:} \percorso{trivy.exe} deve essere presente nella root.
+    \item \textbf{Gitleaks:} \percorso{gitleaks.exe} deve essere presente nella root.
+  \end{itemize}
+\end{enumerate}
+
+\section{Avvio dell'Applicazione}
+
+\subsection{Avvio Standard}
+
+Per avviare l'applicazione in modalità operativa, eseguire:
+
+\begin{lstlisting}[language=bash,numbers=none]
+START.bat
+\end{lstlisting}
+
+\subsection{Accesso all'Interfaccia}
+
+Una volta avviato il server, aprire il browser interno (su PC attestato) all'indirizzo:
+
+\begin{center}
+  \large\textbf{\url{http://127.0.0.1:8000}}
+\end{center}
+
+L'interfaccia web si caricherà automaticamente mostrando la \textbf{Dashboard} principale.
+
+\attenzione{Non chiudere la finestra del terminale in cui è in esecuzione il server. La chiusura del terminale arresterà il servizio di scansione e disconnetterà il browser.}
+
+\subsection{Ripristino dell'Installazione}
+
+In caso di problemi o corruzione locale del pacchetto \texttt{venv}, è disponibile lo script di ripristino:
+
+\begin{lstlisting}[language=bash,numbers=none]
+repair_agent.bat
+\end{lstlisting}
+
+Questo script:
+\begin{itemize}
+  \item Termina i processi Python rimasti in sospeso
+  \item Rimuove l'ambiente virtuale
+  \item Reinizializza il sistema
+\end{itemize}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 3 — INTERFACCIA PRINCIPALE (DASHBOARD)
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Interfaccia Principale — Dashboard}
+\label{ch:dashboard}
+
+\section{Panoramica dell'Interfaccia}
+
+La schermata principale di SyntaX è suddivisa in due aree principali:
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/dashboard.png}
+\caption{Dashboard principale di SyntaX Security Agent v2.5}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Barra Laterale (Sidebar)}
+
+La barra laterale sinistra contiene:
+
+\begin{enumerate}
+  \item \textbf{Logo e Brand:} In alto, il logo SyntaX con l'indicazione ``SAST Tool''.
+  \item \textbf{Cronologia Scansioni:} Lista delle scansioni precedenti, ciascuna mostrando:
+    \begin{itemize}
+      \item Data e ora della scansione
+      \item Percorso del target analizzato
+      \item Numero totale di problemi riscontrati (colorato in rosso se > 0, verde se 0)
+      \item Checkbox per la selezione multipla
+      \item Pulsante di eliminazione singola ($\times$)
+    \end{itemize}
+  \item \textbf{Paginazione:} Frecce \pulsante{$\langle$} e \pulsante{$\rangle$} per navigare tra le pagine della cronologia.
+  \item \textbf{Pulsante Settings:} Accesso alla schermata di configurazione.
+  \item \textbf{DELETE SELECTED:} Appare quando si selezionano scansioni tramite checkbox.
+  \item \textbf{CLEAR ALL HISTORY:} Eliminazione di tutta la cronologia.
+  \item \textbf{CHECK UPDATES:} Avvia l'aggiornamento del sistema.
+  \item \textbf{Versione:} Indicazione della versione corrente (``v2.5 Enterprise'').
+\end{enumerate}
+
+\subsection{Area Principale}
+
+L'area principale contiene:
+
+\begin{enumerate}
+  \item \textbf{Intestazione:} Titolo ``SyntaX Code Security''.
+  \item \textbf{Quick Stats:} Due indicatori numerici operativi.
+  \item \textbf{Barra di Input Target:} Campo di testo per inserire il percorso.
+  \item \textbf{Pulsanti di Azione:} 
+    \begin{itemize}
+      \item \pulsante{DIR} — Apre il selettore di cartelle
+      \item \pulsante{FILE} — Apre il selettore di file
+      \item \pulsante{START SCAN} — Avvia la scansione
+      \item \pulsante{REPORT} — Scarica il report PDF ufficiale firmato
+    \end{itemize}
+  \item \textbf{Console di Output:} Terminale virtuale che mostra l'avanzamento della scansione.
+\end{enumerate}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 4 — ESECUZIONE DI UNA SCANSIONE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Esecuzione di una Scansione}
+\label{ch:scan}
+
+\section{Preparazione}
+
+Prima di avviare una scansione, assicurarsi di:
+
+\begin{itemize}
+  \item Avere il server in esecuzione (\percorso{START.bat})
+  \item Conoscere il percorso del progetto da analizzare
+  \item Verificare che i motori desiderati siano abilitati nelle \textbf{Impostazioni} (Capitolo~\ref{ch:settings})
+\end{itemize}
+
+\section{Selezione del Target}
+
+Esistono tre modi per selezionare il target da analizzare:
+
+\begin{description}
+  \item[Inserimento manuale:] Digitare il percorso completo nella barra di input.
+  \item[Selezione cartella:] Premere il pulsante \pulsante{DIR}.
+  \item[Selezione file:] Premere il pulsante \pulsante{FILE}.
+\end{description}
+
+\section{Avvio della Scansione}
+
+\begin{enumerate}
+  \item Verificare che il percorso target sia corretto nella barra di input.
+  \item Premere il pulsante \pulsante{START SCAN}.
+  \item La console di output inizierà a mostrare i log in tempo reale.
+\end{enumerate}
+
+\section{Monitoraggio in Tempo Reale}
+
+Durante la scansione, la \textbf{Console di Output} mostra messaggi in tempo reale con i seguenti prefissi (es. \texttt{[SAST]}, \texttt{[SCA]}, \texttt{[TRIVY]}, etc.).
+
+\attenzione{Non chiudere il browser o navigare altrove durante una scansione attiva. La connessione SSE (Server-Sent Events) potrebbe interrompersi.}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 5 — RISULTATI E FINDINGS
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Risultati e Findings}
+\label{ch:results}
+
+\section{Area dei Risultati}
+
+Al termine della scansione, sotto la console appare l'area dei risultati, suddivisa in Indicatori di Gravità, Barra filtri e Schede Findings.
+
+\section{Noise Filter (Recon Mode)}
+
+Per bilanciare l'approccio "Zero False Negatives" con la necessità operativa di non sovraccaricare gli analisti in fase di triage iniziale, SyntaX introduce il \textbf{Noise Filter} governato dalla \textit{Recon Mode}.
+Questa modalità agisce come una direttiva di soppressione intelligente applicabile in fase di post-processing.
+\begin{itemize}
+    \item Attenua o nasconde report listati come "Informational" o puramente legati allo stile del codice.
+    \item Applica euristiche per sopprimere falsi positivi noti (es. file di test, documentazione mockata, dipendenze di build).
+    \item Raggruppa vulnerabilità strutturalmente simili in \textit{Aggregate Findings} per evitare inondazioni nel report.
+\end{itemize}
+Questo assicura focalizzazione forense sui "Low Hanging Fruits" critici nelle prime fasi dell'investigazione.
+
+\section{Interpretazione dei Risultati}
+
+Le categorie principali includono vulnerabilità SAST (Code Injection, Crittografia Debole), Vulnerabilità SCA (Dipendenze di terze parti vulnerabili a CVE note, via pip-audit o Trivy), e Secrets esposti (chiavi API, password crittografiche trovate nei commit da Gitleaks). 
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 6 — CRONOLOGIA SCANSIONI E CONFIGURAZIONI (OMESSO PER BREVITA' NELLA SINTESI, UGUALE A ORIGINALE)
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Configurazione e Tuning}
+\label{ch:settings}
+
+\section{Accesso alle Impostazioni}
+
+Per accedere alla schermata di configurazione, premere il pulsante \pulsante{Settings} nella barra laterale. Si aprirà il \textbf{Configuration Center}.
+
+\section{Scanner Engine — Motori di Scansione}
+
+La sezione permette di abilitare o disabilitare selettivamente:
+\begin{itemize}
+  \item Python Engine (Semgrep)
+  \item JS/React Engine
+  \item Java Engine
+  \item Docker / IaC Security
+  \item Secrets Detection
+\end{itemize}
+
+\section{Reporting \& Compliance}
+
+Il campo ``Company Name'' permette di personalizzare il nome dell'organizzazione che apparirà nell'intestazione dei report PDF generati. Inoltre, la modalità ``Strict Compliance Mode'' converte forzatamente allarmi `HIGH` in `CRITICAL` per i target soggetti a tolleranza-zero.
+
+\section{Generazione Report PDF}
+
+Il sistema consente la generazione di report PDF forensi che includono il checksum SHA e evidenze in linea (snippet di codice). Premere su \pulsante{REPORT} a termine scansione per generare l'allegato.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\end{document}

@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE.AGENT // V2.0 // CONSOLE</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        @import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css');
+
+        :root {
+            --bg-body: #0f172a;
+            --bg-sidebar: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #e2e8f0;
+            --text-header: #f8fafc;
+            --text-sidebar: #94a3b8;
+            --primary: #3b82f6;
+            --accent: #6366f1;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --border: rgba(255, 255, 255, 0.1);
+            --font-main: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        aside {
+            width: 260px;
+            background: var(--bg-sidebar);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand svg {
+            height: 48px;
+            width: auto;
+            display: block;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            line-height: 1.2;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .section-label {
+            color: var(--text-sidebar);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 20px 10px 10px;
+            font-weight: 600;
+        }
+
+        .history-list {
+            list-style: none;
+        }
+
+        .history-item {
+            padding: 12px 14px;
+            margin-bottom: 6px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(2px);
+        }
+
+        .history-item.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .history-meta {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-bottom: 4px;
+            display: block;
+            font-family: var(--font-code);
+        }
+
+        .history-target {
+            font-weight: 500;
+            font-size: 0.85rem;
+            white-space: normal;
+            word-break: break-all;
+            line-height: 1.2;
+            margin-bottom: 2px;
+        }
+
+        .btn-delete {
+            float: right;
+            opacity: 0;
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .history-item:hover .btn-delete {
+            opacity: 0.7;
+        }
+
+        .btn-delete:hover {
+            opacity: 1;
+            color: var(--danger);
+        }
+
+        .checkbox-overlay {
+            margin-right: 10px;
+        }
+
+        /* MAIN CONTENT */
+        main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 60%);
+        }
+
+        /* HEADER */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .header-content {
+            z-index: 2;
+        }
+
+        .header-content h1 {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .header-content p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+
+        .quick-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .qs-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 12px;
+            min-width: 120px;
+            backdrop-filter: blur(4px);
+        }
+
+        .qs-num {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .qs-label {
+            font-size: 0.65rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* INPUT CAPSULE */
+        .card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            margin-bottom: 10px;
+        }
+
+        .controls-row {
+            background: #fff;
+            padding: 8px;
+            border-radius: 50px;
+            /* Capsule shape */
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group {
+            flex: 1;
+            margin-left: 12px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px 0;
+            border: none;
+            background: transparent;
+            font-family: var(--font-code);
+            font-size: 0.95rem;
+            color: #334155;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .btn-capsule {
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: #64748b;
+        }
+
+        .btn-ghost:hover {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        /* TERMINAL (Glassmorphism) */
+        .console-box {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0;
+            font-family: var(--font-code);
+            height: 340px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .console-header {
+            background: rgba(255, 255, 255, 0.03);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 12px 20px;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #94a3b8;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .win-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot.red {
+            background: #ff5f56;
+        }
+
+        .dot.yellow {
+            background: #ffbd2e;
+        }
+
+        .dot.green {
+            background: #27c93f;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.7rem;
+            color: #10b981;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            animation: pulse-green 2s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        .console-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* RESULTS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-val {
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .finding-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #cbd5e1;
+        }
+
+        .finding-item.critical {
+            border-left-color: #dc2626;
+            /* Red 600 */
+        }
+
+        .finding-item.high {
+            border-left-color: #f97316;
+            /* Orange 500 */
+        }
+
+        .finding-item.medium {
+            border-left-color: #fbbf24;
+            /* Amber 400 */
+        }
+
+        .finding-item.low {
+            border-left-color: #3b82f6;
+            /* Blue 500 */
+        }
+
+        /* Badge Colors */
+        .bg-crit {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fee2e2;
+        }
+
+        .bg-high {
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #ffedd5;
+        }
+
+        /* Orange-Red stats */
+        .bg-med {
+            background: #fffbeb;
+            color: #b45309;
+            border: 1px solid #fef3c7;
+        }
+
+        /* Amber */
+        .bg-low {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #dbeafe;
+        }
+
+        .f-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .f-path {
+            font-family: var(--font-code);
+            font-weight: 600;
+            color: var(--text-header);
+            font-size: 0.9rem;
+        }
+
+        .f-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+
+
+        .f-desc {
+            color: var(--text-main);
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .f-code {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 4px;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            overflow-x: auto;
+        }
+
+        /* SETTINGS VIEW */
+        .settings-view {
+            display: none;
+            /* Hidden by default */
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .cyber-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            backdrop-filter: blur(8px);
+        }
+
+        .cyber-card h3 {
+            color: var(--text-header);
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 8px 0;
+        }
+
+        .setting-label {
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .setting-desc {
+            color: #64748b;
+            font-size: 0.8rem;
+            margin-top: 2px;
+        }
+
+        /* CYBER TOGGLE */
+        .cyber-toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+        }
+
+        .cyber-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #334155;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #94a3b8;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: rgba(6, 182, 212, 0.2);
+            /* Cyan tint */
+            box-shadow: 0 0 10px #06b6d4;
+            /* Neon Glow */
+            border: 1px solid #06b6d4;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(20px);
+            background-color: #fff;
+        }
+
+        /* INPUTS */
+        .cyber-input-area {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            color: var(--text-code);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .cyber-text-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: var(--font-main);
+        }
+
+        /* SAVE BUTTON */
+        .btn-save-config {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+            transition: all 0.2s;
+        }
+
+        .btn-save-config:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        /* TOAST */
+        .toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #1e293b;
+            color: #fff;
+            text-align: center;
+            border-radius: 8px;
+            padding: 12px;
+            position: fixed;
+            z-index: 100;
+            right: 30px;
+            bottom: 30px;
+            font-size: 0.9rem;
+            border-left: 4px solid var(--accent);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: opacity 0.3s, bottom 0.3s;
+        }
+
+        .toast.show {
+            visibility: visible;
+            opacity: 1;
+            bottom: 30px;
+            /* Animate entry if needed */
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* MODERN BUTTONS (Added v2.3) */
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+            color: #fff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-update {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            /* Cyan/Sky */
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-update:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(14, 165, 233, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-close-settings {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-close-settings:hover {
+            background: rgba(239, 68, 68, 0.15);
+            /* Red tint */
+            border-color: #ef4444;
+            color: #ef4444;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="brand">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2L3 7V12C3 17.52 6.84 22.74 12 24C17.16 22.74 21 17.52 21 12V7L12 2Z" fill="url(#grad1)" />
+                <path
+                    d="M15 10.5C15 9.67 14.33 9 13.5 9H10.5V8H15V6H10.5C9.67 6 9 6.67 9 7.5C9 8.33 9.67 9 10.5 9H13.5V10H9V12H13.5C14.33 12 15 11.33 15 10.5Z"
+                    fill="#0f172a" />
+                <defs>
+                    <linearGradient id="grad1" x1="3" y1="2" x2="21" y2="24" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#3b82f6" />
+                        <stop offset="1" stop-color="#6366f1" />
+                    </linearGradient>
+                </defs>
+            </svg>
+
+            <div class="brand-text">
+                <div
+                    style="font-family: 'Inter', sans-serif; font-weight: 700; font-size: 1.5rem; color: #fff; letter-spacing: -0.5px;">
+                    Synta<span style="color: #6366f1;">X</span>
+                </div>
+                <div
+                    style="font-size: 0.65rem; color: #94a3b8; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600;">
+                    SAST Tool
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-content">
+            <div class="section-label">Scan History</div>
+            <ul id="history-list" class="history-list">
+                <!-- Items populated via JS -->
+            </ul>
+        </div>
+
+        <div
+            style="padding: 10px 20px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 12px;">
+            <button class="nav-btn" onclick="changePage(-1)" id="btn-prev" title="Previous Page">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <span id="page-indicator"
+                style="font-size:0.8rem; color:var(--text-sidebar); font-family: var(--font-code);">1/1</span>
+            <button class="nav-btn" onclick="changePage(1)" id="btn-next" title="Next Page">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+            <button class="nav-btn" onclick="loadHistory(currentPage)" title="Refresh List">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+
+        <div style="padding: 10px 20px 20px; display: flex; gap: 8px; flex-direction:column">
+            <button onclick="showSettings()" class="secondary"
+                style="width: 100%; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #e2e8f0; font-size: 0.85rem; padding: 10px; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;"
+                onmouseover="this.style.background='rgba(59, 130, 246, 0.1)'; this.style.borderColor='rgba(59, 130, 246, 0.3)'"
+                onmouseout="this.style.background='rgba(255,255,255,0.03)'; this.style.borderColor='rgba(255,255,255,0.1)'">
+                <i class="fas fa-cog"></i> Settings
+            </button>
+
+            <button id="btn-bulk-del" class="secondary" onclick="deleteSelected()"
+                style="flex: 1; border:none; background: #ef4444; color: white; font-size: 0.75rem; display: none; padding: 8px; border-radius: 6px;">
+                <i class="fas fa-trash"></i> DELETE SELECTED (<span id="sel-count">0</span>)
+            </button>
+            <button onclick="clearAllHistory()"
+                style="width:100%; border:1px solid #ef4444; background:transparent; color:#ef4444; font-size:0.7rem; padding:6px; margin-top:10px; opacity:0.6; transition:0.2s"
+                onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.6">⚠ CLEAR ALL HISTORY</button>
+
+            <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <button onclick="performSystemUpdate()" class="btn-update">
+                    <i class="fas fa-sync-alt"></i> CHECK UPDATES
+                </button>
+                <div style="text-align: center; color: #64748b; font-size: 0.75rem; margin-top: 0.5rem;">
+                    v2.2 Enterprise
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <div id="dashboard-view">
+            <div class="page-header">
+                <div class="header-content">
+                    <h1>SyntaX Code Security</h1>
+                    <p>Static Analysis & Supply Chain Defense</p>
+                </div>
+
+                <div class="quick-stats">
+                    <div class="qs-card">
+                        <div class="qs-num" style="color: #60a5fa;" id="qs-scans">-</div>
+                        <div class="qs-label">Scans Today</div>
+                    </div>
+                    <div class="qs-card">
+                        <div class="qs-num" style="color: #f87171;" id="qs-vulns">-</div>
+                        <div class="qs-label">Total Vulns</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="controls-row">
+                    <div class="input-group">
+                        <input type="text" id="target-path" value="C:\Users\Alessio\Documents\security-agent"
+                            placeholder="Select target directory...">
+                    </div>
+                    <!-- Buttons as capsules -->
+                    <div style="display:flex; gap:8px; padding-right:8px;">
+                        <button class="btn-capsule btn-ghost" onclick="browse('folder')">
+                            <i class="fas fa-folder-open"></i> DIR
+                        </button>
+                        <button class="btn-capsule btn-ghost" onclick="browse('file')">
+                            <i class="fas fa-file-code"></i> FILE
+                        </button>
+                        <button class="btn-capsule btn-glow" onclick="startScanStream()">
+                            <i class="fas fa-bolt"></i> START SCAN
+                        </button>
+                        <button class="btn-capsule btn-ghost" onclick="downloadReport()" id="btn-report"
+                            style="display:none">
+                            <i class="fas fa-download"></i> REPORT
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="console-box">
+                <div class="console-header">
+                    <div class="win-dots">
+                        <div class="dot red"></div>
+                        <div class="dot yellow"></div>
+                        <div class="dot green"></div>
+                    </div>
+                    <div style="opacity:0.5; font-size:0.65rem">SECURITY-AGENT-CLI — v2.2</div>
+                    <div class="status-badge">
+                        <div class="pulse-dot"></div> LIVE
+                    </div>
+                </div>
+                <div class="console-body" id="console-container">
+                    <div class="log-line"><span class="log-time">SYSTEM</span> <span class="log-msg">SyntaX Engine
+                            Ready...</span></div>
+                </div>
+            </div>
+
+            <div id="results-area" style="display:none">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-val" style="color:#dc2626" id="s-crit">0</span>
+                        <span class="stat-label">Critical</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-val" style="color:#f97316" id="s-high">0</span>
+                        <span class="stat-label">High</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-val" style="color:#fbbf24" id="s-med">0</span>
+                        <span class="stat-label">Medium</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-val" style="color:#3b82f6" id="s-low">0</span>
+                        <span class="stat-label">Low</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-val" style="color:#94a3b8" id="s-total">0</span>
+                        <span class="stat-label">Total</span>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; margin-top:20px;">
+                    <div style="display:flex; gap:10px; align-items:center; flex:1;">
+                        <input type="text" id="filter-text" placeholder="Search findings..." onkeyup="applyFilters()"
+                            style="background:rgba(255,255,255,0.05); color:#fff; padding:8px 12px; border-radius:6px; border:1px solid var(--border); width:100%; max-width:300px;">
+
+                        <select id="filter-sev" onchange="applyFilters()"
+                            style="background:#1e293b; color:#fff; padding:8px; border-radius:6px; border:1px solid var(--border);">
+                            <option value="ALL">All Severities</option>
+                            <option value="CRITICAL">Critical</option>
+                            <option value="HIGH">High</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="LOW">Low</option>
+                        </select>
+                    </div>
+                    <div style="color:#94a3b8; font-size:0.8rem;">
+                        Displaying <span id="disp-count">0</span> / <span id="disp-total">0</span>
+                    </div>
+                </div>
+
+                <div id="findings-container"></div>
+
+                <!-- Findings Pagination -->
+                <div id="findings-pagination"
+                    style="display:flex; justify-content:center; align-items:center; gap:15px; margin-top:20px; padding-bottom:30px;">
+                    <button onclick="changeResultsPage(-1)" id="btn-res-prev" class="btn-ghost"
+                        style="border-radius:6px; padding:6px 12px;">&lt; Prev</button>
+                    <span id="res-page-info" style="color:#94a3b8; font-size:0.9rem;">Page 1</span>
+                    <button onclick="changeResultsPage(1)" id="btn-res-next" class="btn-ghost"
+                        style="border-radius:6px; padding:6px 12px;">Next &gt;</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS VIEW CONTENT -->
+        <div id="settings-view" class="settings-view">
+            <div class="page-header">
+                <div class="header-content">
+                    <h1>Configuration Center</h1>
+                    <p>Engine parameters & Compliance policies</p>
+                </div>
+                <button class="btn-close-settings" onclick="showDashboard()">
+                    <i class="fas fa-times"></i> CLOSE
+                </button>
+            </div>
+
+            <!-- CARD 1: SCANNER ENGINE -->
+            <div class="cyber-card">
+                <h3><i class="fas fa-microchip" style="color:#06b6d4"></i> Scanner Engine</h3>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Python Engine (Semgrep)</div>
+                        <div class="setting-desc">Deep SAST analysis for Python files.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-python" checked
+                            onchange="notifyToggle('Python Engine', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">JS/React Engine</div>
+                        <div class="setting-desc">Security checks for JavaScript & Frontend frameworks.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-js" checked
+                            onchange="notifyToggle('JS/React Engine', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Java / Kotlin Engine</div>
+                        <div class="setting-desc">Enterprise Java & Android analysis (SAST + Taint).</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-java" checked
+                            onchange="notifyToggle('Java Engine', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Go Engine</div>
+                        <div class="setting-desc">Security analysis for Go microservices and backends.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-go" checked
+                            onchange="notifyToggle('Go Engine', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">C# / .NET Engine</div>
+                        <div class="setting-desc">Security checks for .NET / ASP.NET applications.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-csharp" checked
+                            onchange="notifyToggle('C# Engine', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Docker / IaC Security</div>
+                        <div class="setting-desc">Scan Dockerfiles, Kubernetes, and Terraform.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-docker" checked
+                            onchange="notifyToggle('Docker/IaC Security', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Secrets Detection</div>
+                        <div class="setting-desc">Find API Keys, tokens, and hardcoded credentials.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-secrets" checked
+                            onchange="notifyToggle('Secrets Detection', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row">
+                    <div>
+                        <div class="setting-label">Forensic &amp; Insider Threat Engine</div>
+                        <div class="setting-desc">Timebombs, kill switches, backdoors, exfiltration &mdash; polyglot.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-engine-forensics" checked
+                            onchange="notifyToggle('Forensic Engine', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="cyber-card">
+                <h3><i class="fas fa-filter" style="color:#a855f7"></i> Exclusions Policy</h3>
+                <div style="margin-bottom:15px; font-size:0.9rem; color:#cbd5e1;">Global Ignore Patterns (one per line)
+                </div>
+                <textarea id="cfg-exclusions" class="cyber-input-area" spellcheck="false"
+                    placeholder="node_modules"></textarea>
+            </div>
+
+            <!-- CARD 3: REPORTING -->
+            <div class="cyber-card">
+                <h3><i class="fas fa-file-pdf" style="color:#f43f5e"></i> Reporting & Compliance</h3>
+
+                <div class="setting-row">
+                    <div style="flex:1; margin-right:20px;">
+                        <div class="setting-label">Company Name</div>
+                        <div class="setting-desc">Displayed in PDF header.</div>
+                    </div>
+                    <div style="flex:1">
+                        <input type="text" id="cfg-company" class="cyber-text-input" placeholder="e.g. Acme Corp"
+                            value="SyntaX Security Inc.">
+                    </div>
+                </div>
+
+                <div class="setting-row"
+                    style="margin-top:15px; border-top:1px solid rgba(255,255,255,0.05); padding-top:15px;">
+                    <div>
+                        <div class="setting-label" style="color:#f43f5e"><i class="fas fa-exclamation-triangle"></i>
+                            Strict Compliance Mode</div>
+                        <div class="setting-desc">Elevates all HIGH findings to CRITICAL. Zero tolerance.</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-strict"
+                            onchange="notifyToggle('Strict Compliance Mode', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+
+                <div class="setting-row"
+                    style="margin-top:15px; border-top:1px solid rgba(255,255,255,0.05); padding-top:15px;">
+                    <div>
+                        <div class="setting-label" style="color:#06b6d4"><i class="fas fa-filter"></i>
+                            Noise Filter (Recon Mode)</div>
+                        <div class="setting-desc">Riduce i falsi positivi: filtro entropia per credenziali, skip cartelle test/example, severity ridotta per operazioni comuni.</div>
+                        <div class="setting-desc" style="margin-top:6px; color:#f59e0b; font-size:0.75rem;">⚡ OFF = Scansione Aggressiva (tutto segnalato) &nbsp;|&nbsp; ON = Filtrata (meno rumore)</div>
+                    </div>
+                    <label class="cyber-toggle">
+                        <input type="checkbox" id="cfg-noise-filter"
+                            onchange="notifyToggle('Noise Filter', this.checked)">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <button class="btn-save-config" onclick="saveConfig()">
+                <i class="fas fa-save"></i> Save Configuration
+            </button>
+        </div>
+
+        <div id="toast-container" class="toast">
+            <i class="fas fa-info-circle"></i> <span id="toast-msg"></span>
+        </div>
+
+        <script>
+            let currentScanId = null;
+            let currentPage = 1;
+            const LIMIT = 6;
+            let totalPages = 1;
+
+            loadHistory();
+
+            /* --- Same Logic, New Rendering --- */
+
+            async function loadHistory(page = 1) {
+                updateStats(); // Refresh stats on history load
+                currentPage = page;
+                const list = document.getElementById('history-list');
+                list.innerHTML = '<li style="padding:10px; color:#64748b; font-size:0.8rem">Loading...</li>';
+
+                // Reset Bulk UI
+                document.getElementById('btn-bulk-del').style.display = 'none';
+
+                try {
+                    const res = await fetch(`/api/history?page=${page}&limit=${LIMIT}`);
+                    const data = await res.json();
+
+                    // Pagination logic
+                    const items = data.items;
+                    totalPages = data.pages;
+                    document.getElementById('page-indicator').innerText = `${data.page}/${data.pages || 1}`;
+                    document.getElementById('btn-prev').disabled = (data.page <= 1);
+                    document.getElementById('btn-next').disabled = (data.page >= data.pages);
+
+                    list.innerHTML = '';
+                    if (items.length === 0) {
+                        list.innerHTML = '<li style="padding:10px; color:#64748b; font-size:0.8rem">No scans found.</li>';
+                        return;
+                    }
+                    items.forEach(scan => {
+                        const li = document.createElement('li');
+                        li.className = 'history-item';
+                        li.onclick = (e) => {
+                            // If clicking checkbox, don't trigger load
+                            if (e.target.type === 'checkbox') return;
+                            loadScanDetails(scan.id);
+                        }
+
+                        // Count total
+                        const stats = scan.stats || {};
+                        const total = (stats.sast_count || 0) + (stats.sca_count || 0) + (stats.iac_secrets_count || 0) + (stats.history_count || 0) + (stats.codeql_count || 0) + (stats.forensics_count || 0);
+                        // UX Improvement: Show full path, but handled by new word-wrap CSS.
+                        const targetName = scan.target || 'Unknown';
+
+                        li.innerHTML = `
+                        <div style="display:flex; align-items:center;">
+                            <input type="checkbox" class="checkbox-overlay" value="${scan.id}" onchange="updateBulkUI()">
+                            <div style="flex:1; min-width: 0;"> <!-- min-width:0 fixes flex overflow -->
+                                <span class="history-meta">${scan.timestamp}</span>
+                                <div class="history-target" title="${targetName}">${targetName}</div>
+                                <div style="font-size:0.75rem; color:${total > 0 ? '#f87171' : '#4ade80'}">${total} Issues Found</div>
+                            </div>
+                            <button class="btn-delete" title="Delete Single" onclick="deleteScan(event, ${scan.id})">×</button>
+                        </div>
+                    `;
+                        list.appendChild(li);
+                    });
+                } catch (e) {
+                    console.error(e);
+                    list.innerHTML = '<li style="color:#ef4444">Connection Failed</li>';
+                }
+            }
+
+            function changePage(delta) {
+                const newPage = currentPage + delta;
+                if (newPage > 0 && newPage <= totalPages) {
+                    loadHistory(newPage);
+                }
+            }
+
+            async function deleteScan(e, id) {
+                e.stopPropagation();
+                if (!confirm("Permanently delete this scan log?")) return;
+                try {
+                    const res = await fetch(`/api/history/${id}`, { method: 'DELETE' });
+                    if (!res.ok) throw new Error("Delete failed");
+                    loadHistory(currentPage);
+                } catch (err) {
+                    alert("Error deleting scan. Is server running?");
+                }
+            }
+
+
+            function updateBulkUI() {
+                const checked = document.querySelectorAll('.history-list input[type="checkbox"]:checked');
+                const btn = document.getElementById('btn-bulk-del');
+                const countSpan = document.getElementById('sel-count');
+
+                if (checked.length > 0) {
+                    btn.style.display = 'inline-block';
+                    countSpan.innerText = checked.length;
+                } else {
+                    btn.style.display = 'none';
+                }
+            }
+
+            async function deleteSelected() {
+                const checked = Array.from(document.querySelectorAll('.history-list input[type="checkbox"]:checked'));
+                const ids = checked.map(cb => parseInt(cb.value));
+
+                if (ids.length === 0) return;
+                if (!confirm(`Delete ${ids.length} selected scans?`)) return;
+
+                document.getElementById('btn-bulk-del').innerText = "Deleting...";
+
+                try {
+                    await fetch('/api/history/bulk-delete', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ ids: ids })
+                    });
+                    loadHistory(currentPage);
+                    document.getElementById('btn-bulk-del').style.display = 'none';
+                } catch (e) {
+                    alert("Bulk delete failed");
+                }
+            }
+
+            async function clearAllHistory() {
+                if (!confirm("⚠ CAUTION: This will delete ALL scan history permanently.\n\nAre you sure?")) return;
+                try {
+                    await fetch('/api/history/clear', { method: 'DELETE' });
+                    loadHistory(1);
+                } catch (e) {
+                    alert("Clear failed");
+                }
+            }
+
+            async function loadScanDetails(id) {
+                currentScanId = id;
+                document.getElementById('btn-report').style.display = 'inline-block';
+
+                // Highlight active
+                document.querySelectorAll('.history-item').forEach(i => i.classList.remove('active'));
+                // We just set style manually for now or rely on re-render if we had ID map
+
+                try {
+                    // Fetch and Render Details
+                    const res = await fetch(`/api/history/${id}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        renderResults(data);
+                        // Scroll to results
+                        if (window.innerWidth < 800) {
+                            document.getElementById('results-area').scrollIntoView({ behavior: 'smooth' });
+                        }
+                    }
+                } catch (e) {
+                    console.error("Failed to load details", e);
+                }
+            }
+
+            async function browse(type) {
+                const res = await fetch(`/api/browse?type=${type}`);
+                const data = await res.json();
+                if (data.path) document.getElementById('target-path').value = data.path;
+            }
+
+            function log(msg) {
+                const c = document.getElementById('console-container');
+                const div = document.createElement('div');
+                div.className = 'log-line';
+                const time = new Date().toLocaleTimeString();
+                let colorClass = 'log-msg';
+                if (msg.includes('[INIT]') || msg.includes('[FINISH]')) colorClass += ' highlight';
+                if (msg.includes('Completed')) colorClass += ' success';
+                if (msg.includes('Error') || msg.includes('Failed')) colorClass += ' error';
+                div.innerHTML = `<span class="log-time">${time}</span> <span class="${colorClass}">${msg}</span>`;
+                c.appendChild(div);
+                c.scrollTop = c.scrollHeight;
+            }
+
+            async function startScanStream() {
+                const path = document.getElementById('target-path').value;
+                if (!path) return alert("Select target!");
+
+                document.getElementById('console-container').innerHTML = '';
+                document.getElementById('results-area').style.display = 'none';
+                document.getElementById('findings-container').innerHTML = '';
+                document.getElementById('btn-report').style.display = 'none';
+
+                log("Initialising Engine...");
+
+                try {
+                    const res = await fetch('/api/scan-stream', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ path })
+                    });
+
+                    if (!res.ok) {
+                        log(`Error connecting: ${res.status}`);
+                        return;
+                    }
+
+                    const reader = res.body.getReader();
+                    const decoder = new TextDecoder();
+                    let buffer = '';
+
+                    while (true) {
+                        const { done, value } = await reader.read();
+                        if (done) break;
+                        buffer += decoder.decode(value, { stream: true });
+                        const lines = buffer.split('\n');
+                        buffer = lines.pop();
+
+                        for (const line of lines) {
+                            if (!line.trim()) continue;
+                            try {
+                                const jsonStr = line.replace(/^data: /, '');
+                                const msg = JSON.parse(jsonStr);
+                                if (msg.type === 'log') log(msg.message);
+                                else if (msg.type === 'result') { renderResults(msg.payload); loadHistory(); }
+                            } catch (e) { console.error(e); }
+                        }
+                    }
+                } catch (e) {
+                    log(`Connection Failed: ${e.message}`);
+                }
+            }
+
+            async function performSystemUpdate() {
+                const btn = event.currentTarget;
+                const originalContent = btn.innerHTML;
+
+                if (!confirm("Do you want to check for updates (Semgrep/Pip-Audit)?\nThis requires internet.")) return;
+
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking...';
+                btn.disabled = true;
+                log("[UPDATE] Checking for system updates...");
+
+                try {
+                    const res = await fetch('/api/update-system', { method: 'POST' });
+                    const data = await res.json();
+
+                    if (data.status === 'success') {
+                        log(`[UPDATE] ${data.message} (Success)`);
+                        alert("✅ " + data.message);
+                    } else {
+                        log(`[UPDATE] Failed: ${data.message}`);
+                        alert("❌ Error: " + data.message);
+                    }
+                } catch (e) {
+                    log(`[UPDATE] Network Error: ${e}`);
+                    alert("Connection Error: " + e);
+                } finally {
+                    btn.innerHTML = originalContent;
+                    btn.disabled = false;
+                }
+            }
+
+            function renderResults(data) {
+                document.getElementById('results-area').style.display = 'block';
+
+                // Store for filtering
+                allFindings = data.findings;
+
+                // Calc Stats (Always Global)
+                let countCrit = 0, countHigh = 0, countMed = 0, countLow = 0;
+                allFindings.forEach(f => {
+                    let sev = f.extra.severity || 'INFO';
+                    if (sev === 'ERROR') sev = 'HIGH';
+                    if (sev === 'WARNING') sev = 'MEDIUM';
+                    if (sev === 'INFO') sev = 'LOW'; // Normalize INFO to LOW
+
+                    if (sev === 'CRITICAL') countCrit++;
+                    else if (sev === 'HIGH') countHigh++;
+                    else if (sev === 'MEDIUM') countMed++;
+                    else countLow++;
+                });
+
+                document.getElementById('s-crit').innerText = countCrit;
+                document.getElementById('s-high').innerText = countHigh;
+                document.getElementById('s-med').innerText = countMed;
+                document.getElementById('s-low').innerText = countLow;
+                document.getElementById('s-total').innerText = allFindings.length;
+
+                // Init Filter
+                applyFilters();
+
+                currentScanId = data.scan_info.scan_id;
+                document.getElementById('btn-report').style.display = 'inline-block';
+            }
+
+            // --- Client-Side Pagination & Filtering Logic ---
+            let allFindings = [];
+            let filteredFindings = [];
+            let resPage = 1;
+            const RES_LIMIT = 10;
+
+            function applyFilters() {
+                const txt = document.getElementById('filter-text').value.toLowerCase();
+                const sevFilter = document.getElementById('filter-sev').value;
+
+                filteredFindings = allFindings.filter(f => {
+                    let s = (f.extra.severity || 'INFO').toUpperCase();
+                    // Normalize for filter matching
+                    if (s === 'ERROR') s = 'HIGH';
+                    if (s === 'WARNING') s = 'MEDIUM';
+                    if (s === 'INFO') s = 'LOW'; // Normalize INFO to LOW
+
+                    const matchesSev = (sevFilter === 'ALL') || (s === sevFilter);
+
+                    // Search in path, message, code
+                    const content = (f.path + (f.extra.message || '') + (f.extra.lines || '')).toLowerCase();
+                    const matchesTxt = !txt || content.includes(txt);
+
+                    return matchesSev && matchesTxt;
+                });
+
+                resPage = 1;
+                renderPage();
+            }
+
+            function changeResultsPage(delta) {
+                const maxPage = Math.ceil(filteredFindings.length / RES_LIMIT) || 1;
+                const newPage = resPage + delta;
+                if (newPage >= 1 && newPage <= maxPage) {
+                    resPage = newPage;
+                    renderPage();
+                }
+            }
+
+            function renderPage() {
+                const container = document.getElementById('findings-container');
+                container.innerHTML = '';
+
+                const total = filteredFindings.length;
+                const maxPage = Math.ceil(total / RES_LIMIT) || 1;
+
+                // Update UI Counters
+                document.getElementById('disp-count').innerText = total;
+                document.getElementById('disp-total').innerText = allFindings.length;
+                document.getElementById('res-page-info').innerText = `Page ${resPage} of ${maxPage}`;
+                document.getElementById('btn-res-prev').disabled = (resPage <= 1);
+                document.getElementById('btn-res-next').disabled = (resPage >= maxPage);
+
+                if (total === 0) {
+                    container.innerHTML = '<div style="text-align:center; color:#64748b; padding:20px;">No matching findings.</div>';
+                    return;
+                }
+
+                // Slice
+                const start = (resPage - 1) * RES_LIMIT;
+                const end = start + RES_LIMIT;
+                const pageItems = filteredFindings.slice(start, end);
+
+                pageItems.forEach(f => {
+                    let sev = (f.extra.severity || 'INFO').toUpperCase();
+                    // MAPPING
+                    if (sev === 'ERROR') sev = 'HIGH';
+                    if (sev === 'WARNING') sev = 'MEDIUM';
+                    if (sev === 'INFO') sev = 'LOW'; // Normalize INFO to LOW
+
+                    let cardClass = 'info';
+                    let badgeClass = 'bg-low';
+
+                    if (sev === 'CRITICAL') { cardClass = 'critical'; badgeClass = 'bg-crit'; }
+                    else if (sev === 'HIGH') { cardClass = 'high'; badgeClass = 'bg-high'; }
+                    else if (sev === 'MEDIUM') { cardClass = 'medium'; badgeClass = 'bg-med'; }
+                    else { cardClass = 'low'; badgeClass = 'bg-low'; }
+
+                    const card = document.createElement('div');
+                    card.className = `finding-item ${cardClass}`;
+
+                    card.innerHTML = `
+                <div class="f-header">
+                    <span class="f-path">${f.path}:${f.start.line}</span>
+                    <span class="f-badge ${badgeClass}">${sev}</span>
+                </div>
+                <div class="f-desc">${(f.extra.message || '').replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>
+                ${f.extra.lines ? `<div class="f-code">${f.extra.lines.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</div>` : ''}
+            `;
+                    container.appendChild(card);
+                });
+            }
+
+            async function updateStats() {
+                try {
+                    const res = await fetch('/api/stats');
+                    const data = await res.json();
+                    document.getElementById('qs-scans').innerText = data.scans_today;
+                    document.getElementById('qs-vulns').innerText = data.vulns_total;
+                } catch (e) { console.error("Stats error", e); }
+            }
+
+            async function downloadReport() {
+                if (!currentScanId) return alert("Select a scan first!");
+                window.location.href = `/api/report/${currentScanId}`;
+            }
+            /* --- SETTINGS LOGIC --- */
+            // Global config check
+            document.addEventListener("DOMContentLoaded", () => {
+                loadConfig();
+            });
+
+            function showSettings() {
+                document.getElementById('dashboard-view').style.display = 'none';
+                document.getElementById('settings-view').style.display = 'flex';
+                loadConfig(); // Refresh on open
+            }
+
+            function showDashboard() {
+                document.getElementById('settings-view').style.display = 'none';
+                document.getElementById('dashboard-view').style.display = 'block';
+            }
+
+            async function loadConfig() {
+                try {
+                    const res = await fetch('/api/config');
+                    const conf = await res.json();
+
+                    // Engines
+                    document.getElementById('cfg-engine-python').checked = conf.engines?.python ?? true;
+                    document.getElementById('cfg-engine-js').checked = conf.engines?.js ?? true;
+                    document.getElementById('cfg-engine-java').checked = conf.engines?.java ?? true;
+                    document.getElementById('cfg-engine-go').checked = conf.engines?.go ?? true;
+                    document.getElementById('cfg-engine-csharp').checked = conf.engines?.csharp ?? true;
+                    document.getElementById('cfg-engine-docker').checked = conf.engines?.docker ?? true;
+                    document.getElementById('cfg-engine-secrets').checked = conf.engines?.secrets ?? true;
+                    document.getElementById('cfg-engine-forensics').checked = conf.engines?.forensics ?? true;
+
+                    // Exclusions
+                    if (conf.exclusions) {
+                        document.getElementById('cfg-exclusions').value = conf.exclusions.join('\n');
+                    }
+
+                    // Reporting
+                    document.getElementById('cfg-company').value = conf.company_name || 'SyntaX Security Inc.';
+                    document.getElementById('cfg-strict').checked = conf.strict_mode ?? false;
+                    document.getElementById('cfg-noise-filter').checked = conf.noise_filter ?? false;
+
+                } catch (e) {
+                    console.error("Failed to load config", e);
+                }
+            }
+
+            function notifyToggle(name, checked) {
+                const status = checked ? "Activated" : "Deactivated";
+                showToast(`[SYSTEM] ${name} ${status}`);
+            }
+
+            async function saveConfig() {
+                const btn = document.querySelector('.btn-save-config');
+                const origText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+                const newConf = {
+                    engines: {
+                        python: document.getElementById('cfg-engine-python').checked,
+                        js: document.getElementById('cfg-engine-js').checked,
+                        java: document.getElementById('cfg-engine-java').checked,
+                        go: document.getElementById('cfg-engine-go').checked,
+                        csharp: document.getElementById('cfg-engine-csharp').checked,
+                        docker: document.getElementById('cfg-engine-docker').checked,
+                        secrets: document.getElementById('cfg-engine-secrets').checked,
+                        forensics: document.getElementById('cfg-engine-forensics').checked
+                    },
+                    exclusions: document.getElementById('cfg-exclusions').value.split('\n').map(s => s.trim()).filter(s => s),
+                    company_name: document.getElementById('cfg-company').value,
+                    strict_mode: document.getElementById('cfg-strict').checked,
+                    noise_filter: document.getElementById('cfg-noise-filter').checked
+                };
+
+                try {
+                    await fetch('/api/config', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newConf)
+                    });
+                    showToast("[SUCCESS] Configuration Saved & Persisted.");
+                    setTimeout(() => showDashboard(), 1000);
+                } catch (e) {
+                    alert("Error saving config");
+                } finally {
+                    btn.innerHTML = origText;
+                }
+            }
+
+            function showToast(msg) {
+                const t = document.getElementById('toast-container');
+                const m = document.getElementById('toast-msg');
+                m.innerText = msg;
+                t.classList.add('show');
+                setTimeout(() => {
+                    t.classList.remove('show');
+                }, 3000);
+            }
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,1132 @@
+% =============================================================================
+% SyntaX Security Agent — Manuale Operatore (Operator Manual)
+% Version: 2.2 Enterprise
+% =============================================================================
+\documentclass[a4paper,12pt,twoside]{report}
+
+% ── Encoding & Language ──────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[italian]{babel}
+
+% ── Fonts ────────────────────────────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Page Geometry ────────────────────────────────────────────────────────────
+\usepackage[
+  top=2.5cm,
+  bottom=2.5cm,
+  left=3cm,
+  right=2.5cm,
+  headheight=15pt
+]{geometry}
+
+% ── Graphics & Colors ────────────────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage[table,dvipsnames]{xcolor}
+\usepackage{tikz}
+
+% ── Tables ───────────────────────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+
+% ── Lists ────────────────────────────────────────────────────────────────────
+\usepackage{enumitem}
+
+% ── Code Listings ────────────────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!10},
+  frame=single,
+  rulecolor=\color{gray!40},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  xleftmargin=2em,
+  framexleftmargin=1.5em,
+  tabsize=4,
+  captionpos=b
+}
+
+% ── Hyperlinks ───────────────────────────────────────────────────────────────
+\usepackage[
+  colorlinks=true,
+  linkcolor=NavyBlue,
+  urlcolor=RoyalBlue,
+  citecolor=ForestGreen,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  pdfstartview=FitH
+]{hyperref}
+
+% ── Headers & Footers ───────────────────────────────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\thepage}
+\fancyhead[RE]{\textit{SyntaX Security Agent — Manuale Operatore}}
+\fancyhead[LO]{\textit{\nouppercase{\leftmark}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── Custom Commands ──────────────────────────────────────────────────────────
+\newcommand{\nota}[1]{%
+  \begin{center}
+  \fcolorbox{RoyalBlue}{RoyalBlue!8}{%
+    \begin{minipage}{0.9\textwidth}
+      \vspace{4pt}\textbf{\color{RoyalBlue}\faInfoCircle\ NOTA:} #1\vspace{4pt}
+    \end{minipage}
+  }
+  \end{center}
+}
+
+\newcommand{\attenzione}[1]{%
+  \begin{center}
+  \fcolorbox{BrickRed}{BrickRed!8}{%
+    \begin{minipage}{0.9\textwidth}
+      \vspace{4pt}\textbf{\color{BrickRed}$\triangle$ ATTENZIONE:} #1\vspace{4pt}
+    \end{minipage}
+  }
+  \end{center}
+}
+
+\newcommand{\suggerimento}[1]{%
+  \begin{center}
+  \fcolorbox{ForestGreen}{ForestGreen!8}{%
+    \begin{minipage}{0.9\textwidth}
+      \vspace{4pt}\textbf{\color{ForestGreen}\checkmark\ SUGGERIMENTO:} #1\vspace{4pt}
+    \end{minipage}
+  }
+  \end{center}
+}
+
+\newcommand{\percorso}[1]{\texttt{\color{RoyalBlue}#1}}
+\newcommand{\pulsante}[1]{\fbox{\small\textbf{#1}}}
+\newcommand{\menu}[1]{\textbf{\textsf{#1}}}
+
+% ── Title Info ───────────────────────────────────────────────────────────────
+\title{%
+  \vspace{-1cm}
+  {\Huge\bfseries SyntaX Security Agent}\\[0.3cm]
+  {\Large Manuale Operatore}\\[0.5cm]
+  {\large Versione 2.2 — Enterprise Edition}\\[1cm]
+  \includegraphics[width=0.3\textwidth]{img/dashboard.png}
+}
+\author{%
+  Direzione Centrale Polizia Criminale\\
+  Ufficio Protezione Dati\\[0.3cm]
+  \small Documento CONFIDENZIALE — Distribuzione Interna
+}
+\date{\today}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Copertina ────────────────────────────────────────────────────────────────
+\maketitle
+\thispagestyle{empty}
+\clearpage
+
+% ── Table of Contents ────────────────────────────────────────────────────────
+\tableofcontents
+\clearpage
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 1 — INTRODUZIONE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Introduzione}
+\label{ch:intro}
+
+\section{Panoramica del Prodotto}
+
+\textbf{SyntaX Security Agent} è uno strumento avanzato di analisi statica della sicurezza del codice sorgente (SAST — Static Application Security Testing), progettato per identificare vulnerabilità, difetti e problematiche di sicurezza all'interno di progetti software.
+
+L'applicazione integra molteplici motori di scansione in un'unica interfaccia web, consentendo all'operatore di eseguire analisi approfondite senza necessità di configurare singolarmente ciascuno strumento.
+
+\section{Motori di Analisi Integrati}
+
+Il sistema integra i seguenti motori di scansione:
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|l|X|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{Motore} & \textbf{Categoria} & \textbf{Funzione} \\
+\hline
+Semgrep & SAST & Analisi statica profonda per Python, JavaScript, Java. Rileva vulnerabilità nel codice sorgente tramite pattern matching avanzato. \\
+\hline
+pip-audit & SCA & Scansione delle dipendenze Python (Supply Chain). Identifica librerie con CVE note. \\
+\hline
+Trivy & IaC / Container & Analisi di Dockerfile, Kubernetes manifest, Terraform e container. \\
+\hline
+Gitleaks & Secrets & Rilevamento di API key, token, password e credenziali hardcoded nel codice e nella cronologia Git. \\
+\hline
+CodeQL & SAST Avanzato & Analisi semantica avanzata del codice (richiede configurazione separata). \\
+\hline
+Forensics & Custom & Rilevamento di logic bomb, timebomb e pattern sospetti tramite analisi AST personalizzata. \\
+\hline
+\end{tabularx}
+\caption{Motori di scansione integrati in SyntaX v2.2}
+\label{tab:engines}
+\end{table}
+
+\section{Requisiti di Sistema}
+
+\begin{itemize}[leftmargin=2cm]
+  \item \textbf{Sistema Operativo:} Windows 10/11 (64-bit)
+  \item \textbf{Python:} 3.10 o superiore
+  \item \textbf{RAM:} Minimo 4 GB (raccomandato 8 GB)
+  \item \textbf{Spazio disco:} Minimo 500 MB per l'installazione base
+  \item \textbf{Browser:} Chrome, Firefox o Edge (versione moderna)
+  \item \textbf{Rete:} Connessione Internet per aggiornamenti e download regole
+\end{itemize}
+
+\section{Architettura}
+
+L'applicazione segue un'architettura client-server locale:
+
+\begin{itemize}
+  \item \textbf{Backend:} Server FastAPI (Python) con Uvicorn
+  \item \textbf{Frontend:} Interfaccia web Single-Page Application (SPA) servita localmente
+  \item \textbf{Database:} SQLite per la persistenza dei risultati
+  \item \textbf{Configurazione:} File JSON (\percorso{config.json})
+  \item \textbf{Comunicazione:} REST API + Server-Sent Events (SSE) per streaming in tempo reale
+\end{itemize}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 2 — INSTALLAZIONE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Installazione e Primo Avvio}
+\label{ch:install}
+
+\section{Installazione}
+
+\subsection{Procedura Automatica}
+
+Per installare SyntaX Security Agent, seguire questi passaggi:
+
+\begin{enumerate}
+  \item \textbf{Estrarre l'archivio} \percorso{SyntaX\_Security\_Agent\_v2.2.zip} nella cartella desiderata.
+  \item \textbf{Eseguire} il file \percorso{install.bat} facendo doppio clic oppure da terminale:
+  \begin{lstlisting}[language=bash,numbers=none]
+install.bat
+  \end{lstlisting}
+  Lo script eseguirà automaticamente:
+  \begin{itemize}
+    \item Creazione dell'ambiente virtuale Python (\percorso{venv})
+    \item Installazione delle dipendenze da \percorso{requirements.txt}
+    \item Installazione degli strumenti esterni (Semgrep, pip-audit)
+  \end{itemize}
+  
+  \item \textbf{Installare strumenti aggiuntivi} (opzionale):
+  \begin{itemize}
+    \item \textbf{Trivy:} Scaricare da \url{https://github.com/aquasecurity/trivy} e aggiungere al PATH
+    \item \textbf{Gitleaks:} Scaricare da \url{https://github.com/gitleaks/gitleaks} e aggiungere al PATH
+    \item \textbf{CodeQL:} Scaricare la CLI da \url{https://github.com/github/codeql-cli-binaries}
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Verifica dell'Installazione}
+
+Per verificare che l'installazione sia andata a buon fine:
+
+\begin{lstlisting}[language=bash,numbers=none]
+venv\Scripts\activate
+python -c "import fastapi; print('FastAPI OK')"
+semgrep --version
+pip-audit --version
+\end{lstlisting}
+
+\section{Avvio dell'Applicazione}
+
+\subsection{Avvio Standard}
+
+Per avviare l'applicazione, eseguire:
+
+\begin{lstlisting}[language=bash,numbers=none]
+run.bat
+\end{lstlisting}
+
+Equivalente al comando:
+\begin{lstlisting}[language=bash,numbers=none]
+venv\Scripts\python.exe -m uvicorn main:app --host 127.0.0.1 --port 8000
+\end{lstlisting}
+
+\subsection{Accesso all'Interfaccia}
+
+Una volta avviato il server, aprire il browser all'indirizzo:
+
+\begin{center}
+  \large\textbf{\url{http://127.0.0.1:8000}}
+\end{center}
+
+L'interfaccia web si caricherà automaticamente mostrando la \textbf{Dashboard} principale.
+
+\attenzione{Non chiudere la finestra del terminale in cui è in esecuzione il server. La chiusura del terminale arresterà il servizio.}
+
+\subsection{Ripristino dell'Installazione}
+
+In caso di problemi, è disponibile lo script di ripristino:
+
+\begin{lstlisting}[language=bash,numbers=none]
+repair_agent.bat
+\end{lstlisting}
+
+Questo script:
+\begin{itemize}
+  \item Termina i processi Python attivi
+  \item Rimuove l'ambiente virtuale corrotto
+  \item Reinstalla tutte le dipendenze da zero
+\end{itemize}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 3 — INTERFACCIA PRINCIPALE (DASHBOARD)
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Interfaccia Principale — Dashboard}
+\label{ch:dashboard}
+
+\section{Panoramica dell'Interfaccia}
+
+La schermata principale di SyntaX è suddivisa in due aree principali:
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/dashboard.png}
+\caption{Dashboard principale di SyntaX Security Agent v2.2}
+\label{fig:dashboard}
+\end{figure}
+
+\subsection{Barra Laterale (Sidebar)}
+
+La barra laterale sinistra contiene:
+
+\begin{enumerate}
+  \item \textbf{Logo e Brand:} In alto, il logo SyntaX con l'indicazione ``SAST Tool''.
+  \item \textbf{Cronologia Scansioni:} Lista delle scansioni precedenti, ciascuna mostrando:
+    \begin{itemize}
+      \item Data e ora della scansione
+      \item Percorso del target analizzato
+      \item Numero totale di problemi riscontrati (colorato in rosso se > 0, verde se 0)
+      \item Checkbox per la selezione multipla
+      \item Pulsante di eliminazione singola ($\times$)
+    \end{itemize}
+  \item \textbf{Paginazione:} Frecce \pulsante{$\langle$} e \pulsante{$\rangle$} per navigare tra le pagine della cronologia, con indicatore pagina corrente (es. ``1/15'') e pulsante di aggiornamento.
+  \item \textbf{Pulsante Settings:} Accesso alla schermata di configurazione.
+  \item \textbf{DELETE SELECTED:} Appare quando si selezionano scansioni tramite checkbox.
+  \item \textbf{CLEAR ALL HISTORY:} Eliminazione di tutta la cronologia (richiede conferma).
+  \item \textbf{CHECK UPDATES:} Avvia l'aggiornamento del sistema e degli strumenti.
+  \item \textbf{Versione:} Indicazione della versione corrente (``v2.2 Enterprise'').
+\end{enumerate}
+
+\subsection{Area Principale}
+
+L'area principale contiene:
+
+\begin{enumerate}
+  \item \textbf{Intestazione:} Titolo ``SyntaX Code Security'' con sottotitolo ``Static Analysis \& Supply Chain Defense''.
+  \item \textbf{Quick Stats:} Due indicatori numerici:
+    \begin{itemize}
+      \item \textbf{Scans Today:} Numero di scansioni eseguite nella giornata corrente
+      \item \textbf{Total Vulns:} Numero totale di vulnerabilità rilevate storicamente
+    \end{itemize}
+  \item \textbf{Barra di Input Target:} Campo di testo per inserire il percorso della cartella o file da analizzare.
+  \item \textbf{Pulsanti di Azione:} 
+    \begin{itemize}
+      \item \pulsante{DIR} — Apre il selettore di cartelle
+      \item \pulsante{FILE} — Apre il selettore di file
+      \item \pulsante{START SCAN} — Avvia la scansione
+      \item \pulsante{REPORT} — Scarica il report PDF (appare dopo una scansione)
+    \end{itemize}
+  \item \textbf{Console di Output:} Terminale virtuale che mostra in tempo reale i log della scansione.
+\end{enumerate}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 4 — ESECUZIONE DI UNA SCANSIONE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Esecuzione di una Scansione}
+\label{ch:scan}
+
+\section{Preparazione}
+
+Prima di avviare una scansione, assicurarsi di:
+
+\begin{itemize}
+  \item Avere il server in esecuzione (\percorso{run.bat})
+  \item Conoscere il percorso del progetto da analizzare
+  \item Verificare che i motori desiderati siano abilitati nelle \textbf{Impostazioni} (Capitolo~\ref{ch:settings})
+\end{itemize}
+
+\section{Selezione del Target}
+
+Esistono tre modi per selezionare il target da analizzare:
+
+\begin{description}
+  \item[Inserimento manuale:] Digitare il percorso completo nella barra di input. Esempio:\\
+    \percorso{C:\textbackslash Users\textbackslash Utente\textbackslash Progetti\textbackslash mio-progetto}
+  \item[Selezione cartella:] Premere il pulsante \pulsante{DIR} per aprire il file browser del sistema e navigare fino alla cartella desiderata.
+  \item[Selezione file:] Premere il pulsante \pulsante{FILE} per selezionare un singolo file da analizzare.
+\end{description}
+
+\suggerimento{Per un'analisi completa di un progetto, si consiglia di selezionare la cartella radice del progetto. Per un'analisi mirata, selezionare il singolo file sospetto.}
+
+\section{Avvio della Scansione}
+
+\begin{enumerate}
+  \item Verificare che il percorso target sia corretto nella barra di input.
+  \item Premere il pulsante \pulsante{START SCAN}.
+  \item La console di output inizierà a mostrare i log in tempo reale.
+\end{enumerate}
+
+\section{Monitoraggio in Tempo Reale}
+
+Durante la scansione, la \textbf{Console di Output} mostra messaggi in tempo reale con i seguenti prefissi:
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{Prefisso} & \textbf{Significato} \\
+\hline
+\texttt{[INIT]} & Inizializzazione della scansione \\
+\hline
+\texttt{[SAST]} & Analisi statica in corso (Semgrep) \\
+\hline
+\texttt{[SCA]} & Analisi dipendenze in corso (pip-audit) \\
+\hline
+\texttt{[TRIVY]} & Scansione IaC/Container (Trivy) \\
+\hline
+\texttt{[GITLEAKS]} & Rilevamento segreti (Gitleaks) \\
+\hline
+\texttt{[CODEQL]} & Analisi CodeQL \\
+\hline
+\texttt{[FORENSICS]} & Analisi forense personalizzata \\
+\hline
+\texttt{[DONE]} & Scansione completata \\
+\hline
+\end{tabularx}
+\caption{Prefissi dei messaggi di log durante la scansione}
+\label{tab:log-prefixes}
+\end{table}
+
+\attenzione{Non chiudere il browser o navigare altrove durante una scansione attiva. La connessione SSE (Server-Sent Events) potrebbe interrompersi.}
+
+\section{Durata della Scansione}
+
+La durata dipende da diversi fattori:
+\begin{itemize}
+  \item Dimensione del progetto (numero di file e righe di codice)
+  \item Numero di motori abilitati
+  \item Complessità del codice
+  \item Prestazioni del sistema
+\end{itemize}
+
+In genere, per un progetto medio (5.000--10.000 righe di codice) con tutti i motori attivi, la scansione richiede tra \textbf{30 secondi e 3 minuti}.
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 5 — RISULTATI E FINDINGS
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Risultati e Findings}
+\label{ch:results}
+
+\section{Area dei Risultati}
+
+Al termine della scansione, sotto la console appare l'area dei risultati, suddivisa in:
+
+\subsection{Indicatori di Gravità}
+
+Una riga di 5 indicatori mostra il conteggio per severità:
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|c|l|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{Severità} & \textbf{Colore} & \textbf{Descrizione} \\
+\hline
+Critical & \textcolor{red}{Rosso scuro} & Vulnerabilità critiche ad alto rischio \\
+\hline
+High & \textcolor{orange}{Arancione} & Vulnerabilità ad alto impatto \\
+\hline
+Medium & \textcolor{yellow!80!black}{Giallo} & Vulnerabilità a medio rischio \\
+\hline
+Low & \textcolor{blue}{Blu} & Vulnerabilità a basso rischio \\
+\hline
+Total & Grigio & Conteggio totale di tutti i findings \\
+\hline
+\end{tabular}
+\caption{Livelli di severità dei findings}
+\label{tab:severity}
+\end{table}
+
+\subsection{Barra dei Filtri}
+
+Sotto gli indicatori è presente una barra filtri con:
+
+\begin{itemize}
+  \item \textbf{Campo di ricerca:} Permette di cercare tra i findings per testo (ID regola, percorso file, descrizione).
+  \item \textbf{Filtro Severità:} Menu a tendina per filtrare per livello: All Severities, Critical, High, Medium, Low.
+  \item \textbf{Contatore:} Mostra ``Displaying X / Y'' dove X è il numero filtrato e Y il totale.
+\end{itemize}
+
+\subsection{Schede dei Findings}
+
+Ogni finding è presentato come una scheda contenente:
+
+\begin{enumerate}
+  \item \textbf{Badge di Severità:} Indicatore colorato (CRITICAL, HIGH, MEDIUM, LOW)
+  \item \textbf{Titolo della Regola:} Identificativo della vulnerabilità rilevata
+  \item \textbf{Percorso File:} File e numero di riga dove è stata trovata la vulnerabilità
+  \item \textbf{Snippet di Codice:} Estratto del codice vulnerabile con evidenziazione
+  \item \textbf{Fonte:} Motore che ha rilevato la vulnerabilità (es. ``semgrep'', ``pip-audit'')
+  \item \textbf{Messaggio:} Descrizione della vulnerabilità e raccomandazioni
+\end{enumerate}
+
+\subsection{Paginazione dei Risultati}
+
+Se i findings sono numerosi, vengono paginati. I pulsanti \pulsante{$\langle$ Prev} e \pulsante{Next $\rangle$} permettono di navigare tra le pagine.
+
+\section{Interpretazione dei Risultati}
+
+\subsection{Vulnerabilità SAST (Semgrep)}
+
+Le vulnerabilità SAST sono individuate tramite pattern matching nel codice sorgente. Esempi comuni:
+
+\begin{itemize}
+  \item \textbf{Injection:} SQL injection, OS command injection, XSS
+  \item \textbf{Crittografia debole:} Uso di MD5, SHA1, DES per dati sensibili
+  \item \textbf{Gestione errori:} Exception silenziate, log insufficiente
+  \item \textbf{Configurazione:} Debug mode abilitato in produzione, CORS permissivo
+\end{itemize}
+
+\subsection{Vulnerabilità SCA (pip-audit)}
+
+Le vulnerabilità SCA riguardano librerie di terze parti con CVE (Common Vulnerabilities and Exposures) note. Ogni finding include:
+\begin{itemize}
+  \item Nome e versione del pacchetto vulnerabile
+  \item Identificativo CVE
+  \item Versione del pacchetto che risolve la vulnerabilità (se disponibile)
+\end{itemize}
+
+\subsection{Findings IaC (Trivy)}
+
+Trivy rileva misconfigurazioni in:
+\begin{itemize}
+  \item Dockerfile (utente root, immagini non sicure)
+  \item Kubernetes manifest (privilegi eccessivi, risorse non limitate)
+  \item File Terraform (regole firewall troppo permissive)
+\end{itemize}
+
+\subsection{Secrets (Gitleaks)}
+
+Il motore Gitleaks rileva:
+\begin{itemize}
+  \item API key (AWS, Azure, GCP, Stripe, etc.)
+  \item Token di autenticazione (JWT, OAuth)
+  \item Password hardcoded nel codice
+  \item Chiavi private SSH/SSL
+\end{itemize}
+
+\subsection{Findings Forensi}
+
+L'analisi forense personalizzata rileva:
+\begin{itemize}
+  \item \textbf{Logic Bomb:} Codice che verifica condizioni per eseguire azioni distruttive
+  \item \textbf{Timebomb:} Codice che si attiva in base a date/orari specifici
+  \item \textbf{Pattern sospetti:} Combinazioni di import e funzioni pericolose (es. \texttt{os.system}, \texttt{shutil.rmtree}, \texttt{subprocess.call} con condizioni temporali)
+\end{itemize}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 6 — CRONOLOGIA SCANSIONI
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Cronologia Scansioni}
+\label{ch:history}
+
+\section{Visualizzazione della Cronologia}
+
+Tutte le scansioni eseguite vengono salvate automaticamente nel database locale (\percorso{scanner.db}). La cronologia è visibile nella barra laterale sinistra.
+
+\section{Navigazione nella Cronologia}
+
+\begin{itemize}
+  \item \textbf{Click su una scansione:} Carica i dettagli e i risultati della scansione selezionata nell'area principale.
+  \item \textbf{Paginazione:} Utilizzare le frecce nella parte inferiore della sidebar per navigare. Ogni pagina mostra 6 scansioni.
+  \item \textbf{Aggiornamento:} Premere il pulsante di refresh ($\circlearrowright$) per ricaricare la lista.
+\end{itemize}
+
+\section{Gestione della Cronologia}
+
+\subsection{Eliminazione Singola}
+
+Per eliminare una singola scansione:
+\begin{enumerate}
+  \item Passare il mouse sopra la scansione nella sidebar
+  \item Cliccare il pulsante $\times$ che appare sulla destra
+  \item Confermare l'eliminazione nella finestra di dialogo
+\end{enumerate}
+
+\subsection{Eliminazione Multipla}
+
+Per eliminare più scansioni contemporaneamente:
+\begin{enumerate}
+  \item Selezionare le scansioni desiderate tramite le checkbox
+  \item Il pulsante \pulsante{DELETE SELECTED (N)} apparirà nella sidebar
+  \item Premere il pulsante per eliminare le scansioni selezionate
+  \item Confermare l'operazione
+\end{enumerate}
+
+\subsection{Cancellazione Totale}
+
+Per eliminare l'intera cronologia:
+\begin{enumerate}
+  \item Premere il pulsante \pulsante{$\triangle$ CLEAR ALL HISTORY}
+  \item Leggere attentamente il messaggio di avviso
+  \item Confermare l'eliminazione
+\end{enumerate}
+
+\attenzione{L'eliminazione della cronologia è \textbf{irreversibile}. Assicurarsi di aver scaricato i report PDF necessari prima di procedere.}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 7 — CONFIGURAZIONE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Configurazione}
+\label{ch:settings}
+
+\section{Accesso alle Impostazioni}
+
+Per accedere alla schermata di configurazione, premere il pulsante \pulsante{Settings} nella barra laterale. Si aprirà il \textbf{Configuration Center}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{img/settings.png}
+\caption{Configuration Center — Impostazioni dell'applicazione}
+\label{fig:settings}
+\end{figure}
+
+\section{Scanner Engine — Motori di Scansione}
+
+La prima sezione permette di abilitare o disabilitare i singoli motori di scansione tramite interruttori (toggle switch):
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|c|X|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{Motore} & \textbf{Default} & \textbf{Descrizione} \\
+\hline
+Python Engine (Semgrep) & ON & Analisi SAST profonda per file Python \\
+\hline
+JS/React Engine & ON & Controlli di sicurezza per JavaScript e framework frontend \\
+\hline
+Java Engine & OFF & Analisi Java enterprise (Sperimentale) \\
+\hline
+Docker / IaC Security & ON & Scansione Dockerfile, Kubernetes, Terraform \\
+\hline
+Secrets Detection & ON & Rilevamento di API Key, token e credenziali hardcoded \\
+\hline
+\end{tabularx}
+\caption{Motori di scansione configurabili}
+\label{tab:engine-config}
+\end{table}
+
+\nota{Le modifiche ai motori hanno effetto immediato sulla prossima scansione. Il sistema ricarica la configurazione all'inizio di ogni scansione.}
+
+\section{Exclusions Policy — Policy di Esclusione}
+
+La sezione ``Exclusions Policy'' contiene un'area di testo per definire i pattern di esclusione globali. Inserire un pattern per riga.
+
+Pattern predefiniti:
+\begin{lstlisting}[numbers=none]
+node_modules
+.venv
+.git
+__pycache__
+dist
+target
+vendor
+build
+tests
+\end{lstlisting}
+
+Questi pattern vengono passati come argomenti \texttt{--exclude} a Semgrep, evitando la scansione di cartelle irrilevanti e riducendo i falsi positivi.
+
+\suggerimento{Aggiungere le cartelle di build, dipendenze e test per ridurre drasticamente il tempo di scansione e il numero di falsi positivi.}
+
+\section{Reporting \& Compliance}
+
+\subsection{Company Name}
+
+Il campo ``Company Name'' permette di personalizzare il nome dell'organizzazione che apparirà nell'intestazione dei report PDF generati.
+
+Valore predefinito: \textbf{SyntaX Security Inc.}
+
+\subsection{Strict Compliance Mode}
+
+L'interruttore ``Strict Compliance Mode'' attiva la modalità di conformità rigorosa:
+
+\begin{itemize}
+  \item Quando \textbf{attivo}: tutte le vulnerabilità classificate come HIGH vengono elevate a CRITICAL. Questo implementa una policy di ``tolleranza zero'' per i finding ad alto rischio.
+  \item Quando \textbf{disattivo}: le severità vengono mantenute come rilevate dai motori.
+\end{itemize}
+
+\attenzione{La modalità Strict Compliance è raccomandata per ambienti di produzione e audit di conformità, ma può generare un numero elevato di finding CRITICAL.}
+
+\section{Salvataggio della Configurazione}
+
+Dopo aver modificato le impostazioni, premere il pulsante \pulsante{Save Configuration} per salvare. La configurazione viene persistita nel file \percorso{config.json} nella directory radice del progetto.
+
+Per tornare alla Dashboard, premere \pulsante{$\times$ CLOSE} nell'angolo superiore destro.
+
+\section{File di Configurazione}
+
+La configurazione è memorizzata in \percorso{config.json} con la seguente struttura:
+
+\begin{lstlisting}[language=json,caption={Struttura del file config.json}]
+{
+  "engines": {
+    "python": true,
+    "javascript": true,
+    "java": false,
+    "docker": true,
+    "secrets": true
+  },
+  "exclusions": [
+    "node_modules", ".venv", ".git",
+    "__pycache__", "dist", "target"
+  ],
+  "company_name": "SyntaX Security Inc.",
+  "strict_mode": false
+}
+\end{lstlisting}
+
+\nota{Il file può essere modificato manualmente con un editor di testo. Le modifiche saranno caricate alla prossima scansione. Si consiglia tuttavia di utilizzare l'interfaccia grafica per evitare errori di sintassi JSON.}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 8 — AGGIORNAMENTO DEL SISTEMA
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Aggiornamento del Sistema}
+\label{ch:update}
+
+\section{Panoramica}
+
+Il sistema di aggiornamento integrato permette di aggiornare:
+\begin{itemize}
+  \item \textbf{Semgrep} — All'ultima versione disponibile
+  \item \textbf{pip-audit} — All'ultima versione disponibile
+  \item \textbf{Regole di sicurezza} — Database delle regole SAST
+\end{itemize}
+
+\section{Procedura di Aggiornamento}
+
+\begin{enumerate}
+  \item Premere il pulsante \pulsante{CHECK UPDATES} nella barra laterale.
+  \item La console mostrerà i log dell'aggiornamento in tempo reale.
+  \item Il sistema eseguirà le seguenti operazioni:
+    \begin{enumerate}[label=\alph*)]
+      \item Aggiornamento di Semgrep tramite \texttt{pip install --upgrade semgrep}
+      \item Aggiornamento di pip-audit tramite \texttt{pip install --upgrade pip-audit}
+      \item Verifica delle versioni installate
+      \item \textbf{Smoke Test post-aggiornamento}: esecuzione di una scansione di test su un file campione per verificare che Semgrep funzioni correttamente
+      \item Aggiornamento delle regole di sicurezza
+    \end{enumerate}
+  \item Al termine, verrà mostrato un messaggio di conferma con le versioni aggiornate.
+\end{enumerate}
+
+\section{Smoke Test}
+
+Dopo l'aggiornamento, il sistema esegue automaticamente un test di verifica (``Smoke Test''):
+
+\begin{itemize}
+  \item Crea un file Python temporaneo contenente una vulnerabilità nota (\texttt{os.system('ls')})
+  \item Esegue Semgrep su questo file
+  \item Verifica che Semgrep rilevi correttamente la vulnerabilità
+  \item Elimina il file temporaneo
+\end{itemize}
+
+Se il test fallisce, viene visualizzato un avviso nella console.
+
+\section{Verifica delle Versioni}
+
+Il sistema verifica e mostra le versioni di tutti gli strumenti installati:
+\begin{itemize}
+  \item Semgrep
+  \item pip-audit
+  \item Trivy (se disponibile)
+  \item Gitleaks (se disponibile)
+\end{itemize}
+
+\nota{L'aggiornamento richiede una connessione Internet attiva. In ambienti airgapped (senza connessione), è necessario aggiornare manualmente i pacchetti.}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 9 — GENERAZIONE REPORT PDF
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Generazione Report PDF}
+\label{ch:report}
+
+\section{Panoramica}
+
+SyntaX genera report PDF professionali contenenti i risultati dell'analisi. Il report include:
+
+\begin{itemize}
+  \item \textbf{Copertina istituzionale} con logo, target e data
+  \item \textbf{Executive Summary} con statistiche aggregate per severità
+  \item \textbf{Dettaglio dei findings} con snippet di codice e raccomandazioni
+\end{itemize}
+
+\section{Come Generare un Report}
+
+\begin{enumerate}
+  \item Eseguire una scansione o selezionare una scansione dalla cronologia.
+  \item Il pulsante \pulsante{REPORT} apparirà nella barra dei pulsanti.
+  \item Premere \pulsante{REPORT} per generare e scaricare il PDF.
+  \item Il file verrà scaricato con il nome \percorso{Report\_YYYYMMDDHHMMSS.pdf}.
+\end{enumerate}
+
+\section{Struttura del Report}
+
+\subsection{Pagina di Copertina}
+
+La copertina include:
+\begin{itemize}
+  \item Immagine di sfondo istituzionale
+  \item Logo dell'organizzazione con sfondo bianco circolare
+  \item Titolo ``SAST REPORT''
+  \item Sottotitolo ``Analisi Statica e Vulnerabilità del Codice''
+  \item Metadati: TARGET, DATA, AGENT (versione)
+\end{itemize}
+
+\subsection{Executive Summary}
+
+La pagina di riepilogo esecutivo contiene:
+\begin{itemize}
+  \item Tabella con il conteggio dei findings per categoria (CRITICAL, HIGH, MEDIUM, LOW, INFO)
+  \item Percentuale relativa di ciascuna categoria rispetto al totale
+  \item Valutazione complessiva del rischio
+\end{itemize}
+
+\subsection{Dettaglio dei Findings}
+
+Per ogni vulnerabilità rilevata, il report include:
+\begin{itemize}
+  \item ID della regola e severità
+  \item Percorso del file e numero di riga
+  \item Estratto del codice vulnerabile
+  \item Descrizione della vulnerabilità
+  \item Raccomandazioni per la correzione (quando disponibili)
+\end{itemize}
+
+\section{Personalizzazione del Report}
+
+Per personalizzare i report:
+\begin{itemize}
+  \item Modificare il \textbf{Company Name} nelle Impostazioni per cambiare l'intestazione
+  \item Sostituire \percorso{static/logo\_office.jpg} con il logo della propria organizzazione
+  \item Sostituire \percorso{static/bg\_sidebar.png} con l'immagine di sfondo desiderata per la copertina
+\end{itemize}
+
+\nota{Le immagini del logo vengono processate automaticamente per rimuovere lo sfondo bianco e renderle trasparenti.}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 10 — REGOLE PERSONALIZZATE
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Regole Personalizzate}
+\label{ch:rules}
+
+\section{Directory delle Regole}
+
+Le regole personalizzate sono memorizzate nella cartella \percorso{rules/} nella directory radice del progetto. I file attualmente disponibili sono:
+
+\begin{table}[h]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{File} & \textbf{Descrizione} \\
+\hline
+\texttt{critical\_overrides.yaml} & Override per elevare specifici pattern a severità CRITICAL \\
+\hline
+\texttt{custom\_js.yaml} & Regole personalizzate per analisi JavaScript \\
+\hline
+\texttt{enterprise.yaml} & Set completo di regole enterprise per Python e Java \\
+\hline
+\texttt{idor\_flask.yaml} & Regole per rilevare vulnerabilità IDOR in applicazioni Flask \\
+\hline
+\texttt{weak\_crypto.yaml} & Regole per rilevare l'uso di algoritmi crittografici deboli \\
+\hline
+\end{tabularx}
+\caption{File di regole personalizzate}
+\label{tab:rules}
+\end{table}
+
+\section{Formato delle Regole}
+
+Le regole sono scritte in formato YAML compatibile con Semgrep. Struttura base:
+
+\begin{lstlisting}[language=yaml,caption={Esempio di regola Semgrep personalizzata}]
+rules:
+  - id: custom-os-system-usage
+    pattern: os.system(...)
+    message: >
+      Uso di os.system() rilevato. Preferire
+      subprocess.run() con shell=False.
+    severity: WARNING
+    languages: [python]
+    metadata:
+      category: security
+      impact: HIGH
+\end{lstlisting}
+
+\section{Aggiungere Regole}
+
+Per aggiungere nuove regole:
+\begin{enumerate}
+  \item Creare un file \texttt{.yaml} nella cartella \percorso{rules/}
+  \item Definire le regole seguendo il formato Semgrep
+  \item Le nuove regole saranno automaticamente caricate alla prossima scansione
+\end{enumerate}
+
+\suggerimento{Consultare la documentazione ufficiale di Semgrep su \url{https://semgrep.dev/docs/writing-rules} per la sintassi completa delle regole.}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% CAPITOLO 11 — RISOLUZIONE PROBLEMI
+% ═════════════════════════════════════════════════════════════════════════════
+\chapter{Risoluzione Problemi (Troubleshooting)}
+\label{ch:troubleshooting}
+
+\section{Problemi Comuni}
+
+\subsection{Il server non si avvia}
+
+\begin{description}
+  \item[Sintomo:] Errore all'esecuzione di \percorso{run.bat}
+  \item[Cause possibili:]
+    \begin{itemize}
+      \item La porta 8000 è già occupata da un altro processo
+      \item L'ambiente virtuale è corrotto
+      \item Python non è installato o non è nel PATH
+    \end{itemize}
+  \item[Soluzione:]
+    \begin{enumerate}
+      \item Verificare che la porta 8000 sia libera:\\
+        \texttt{netstat -ano | findstr :8000}
+      \item Se la porta è occupata, terminare il processo:\\
+        \texttt{taskkill /PID <PID> /F}
+      \item Se l'ambiente è corrotto, eseguire \percorso{repair\_agent.bat}
+    \end{enumerate}
+\end{description}
+
+\subsection{La pagina web non si carica}
+
+\begin{description}
+  \item[Sintomo:] Il browser mostra ``Impossibile raggiungere il sito''
+  \item[Cause possibili:]
+    \begin{itemize}
+      \item Il server non è in esecuzione
+      \item L'URL è errato
+    \end{itemize}
+  \item[Soluzione:]
+    \begin{enumerate}
+      \item Verificare che il server sia in esecuzione nel terminale
+      \item Assicurarsi di navigare a \url{http://127.0.0.1:8000} (non \texttt{https})
+    \end{enumerate}
+\end{description}
+
+\subsection{La scansione non produce risultati}
+
+\begin{description}
+  \item[Sintomo:] La scansione termina con 0 findings
+  \item[Cause possibili:]
+    \begin{itemize}
+      \item Tutti i motori sono disabilitati nelle impostazioni
+      \item Il target non contiene file nei linguaggi supportati
+      \item Le esclusioni coprono tutti i file del progetto
+    \end{itemize}
+  \item[Soluzione:]
+    \begin{enumerate}
+      \item Verificare che almeno un motore sia abilitato nelle Impostazioni
+      \item Controllare che il percorso target sia corretto
+      \item Verificare le esclusioni e rimuovere quelle troppo generiche
+    \end{enumerate}
+\end{description}
+
+\subsection{Semgrep non trovato}
+
+\begin{description}
+  \item[Sintomo:] Errore ``semgrep not found'' nei log
+  \item[Soluzione:]
+    \begin{enumerate}
+      \item Attivare l'ambiente virtuale: \texttt{venv\textbackslash Scripts\textbackslash activate}
+      \item Reinstallare: \texttt{pip install semgrep}
+      \item Verificare: \texttt{semgrep --version}
+    \end{enumerate}
+\end{description}
+
+\subsection{Errore di encoding nei report PDF}
+
+\begin{description}
+  \item[Sintomo:] Caratteri mancanti o simboli \texttt{?} nel report
+  \item[Cause:] Caratteri Unicode non supportati dal font del PDF
+  \item[Soluzione:]  I caratteri vengono automaticamente sanitizzati. Se il problema persiste, verificare che la variabile d'ambiente \texttt{PYTHONUTF8=1} sia impostata.
+\end{description}
+
+\subsection{Aggiornamento fallito}
+
+\begin{description}
+  \item[Sintomo:] L'aggiornamento mostra errori nella console
+  \item[Cause possibili:]
+    \begin{itemize}
+      \item Assenza di connessione Internet
+      \item Firewall/proxy che blocca le connessioni
+      \item Permessi insufficienti
+    \end{itemize}
+  \item[Soluzione:]
+    \begin{enumerate}
+      \item Verificare la connessione Internet
+      \item Configurare eventuali proxy: \texttt{set HTTPS\_PROXY=http://proxy:8080}
+      \item Eseguire il terminale come Amministratore
+    \end{enumerate}
+\end{description}
+
+\section{Log e Diagnostica}
+
+\subsection{Log del Server}
+
+I log del server vengono mostrati nel terminale dove è in esecuzione Uvicorn. Contengono:
+\begin{itemize}
+  \item Richieste HTTP ricevute
+  \item Errori Python con traceback completi
+  \item Output degli strumenti di scansione
+\end{itemize}
+
+\subsection{Database}
+
+Il database SQLite si trova in \percorso{scanner.db}. Per ispezionarlo:
+\begin{lstlisting}[language=bash,numbers=none]
+sqlite3 scanner.db
+.tables
+SELECT COUNT(*) FROM scans;
+\end{lstlisting}
+
+\subsection{Configurazione}
+
+Per verificare la configurazione corrente:
+\begin{lstlisting}[language=bash,numbers=none]
+type config.json
+\end{lstlisting}
+
+\section{Contatti e Supporto}
+
+Per assistenza tecnica, contattare:
+\begin{itemize}
+  \item \textbf{Ufficio Protezione Dati} — Direzione Centrale Polizia Criminale
+  \item \textbf{Email:} [inserire email di supporto]
+  \item \textbf{Telefono:} [inserire numero di supporto]
+\end{itemize}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+% APPENDICE
+% ═════════════════════════════════════════════════════════════════════════════
+\appendix
+
+\chapter{Struttura delle Directory}
+\label{app:structure}
+
+\begin{lstlisting}[numbers=none,caption={Struttura del progetto SyntaX}]
+security-agent/
+|-- main.py              # Server FastAPI
+|-- run.bat              # Script di avvio
+|-- install.bat          # Script di installazione
+|-- repair_agent.bat     # Script di ripristino
+|-- config.json          # Configurazione applicazione
+|-- scanner.db           # Database SQLite
+|-- requirements.txt     # Dipendenze Python
+|-- INSTALL.md           # Istruzioni di installazione
+|
+|-- core/
+|   |-- engine.py        # Motore di scansione
+|   |-- reporter.py      # Generatore report PDF
+|   |-- db.py            # Interfaccia database
+|   |-- config.py        # Gestione configurazione
+|
+|-- rules/
+|   |-- enterprise.yaml  # Regole enterprise
+|   |-- critical_overrides.yaml
+|   |-- custom_js.yaml
+|   |-- idor_flask.yaml
+|   |-- weak_crypto.yaml
+|
+|-- static/
+|   |-- index.html       # Interfaccia web SPA
+|   |-- logo_office.jpg  # Logo per i report
+|   |-- bg_sidebar.png   # Sfondo copertina report
+|
+|-- venv/                # Ambiente virtuale Python
+\end{lstlisting}
+
+
+\chapter{Riferimenti API}
+\label{app:api}
+
+L'applicazione espone le seguenti API REST:
+
+\begin{longtable}{|l|l|p{6cm}|}
+\hline
+\rowcolor{NavyBlue!15}
+\textbf{Metodo} & \textbf{Endpoint} & \textbf{Descrizione} \\
+\hline
+\endhead
+GET & \texttt{/} & Serve l'interfaccia web \\
+\hline
+GET & \texttt{/api/scan-stream} & Avvia scansione (SSE stream) \\
+\hline
+GET & \texttt{/api/history} & Lista cronologia scansioni (paginata) \\
+\hline
+GET & \texttt{/api/history/\{id\}} & Dettagli singola scansione \\
+\hline
+DELETE & \texttt{/api/history/\{id\}} & Elimina singola scansione \\
+\hline
+POST & \texttt{/api/history/bulk-delete} & Eliminazione multipla scansioni \\
+\hline
+DELETE & \texttt{/api/history/clear} & Cancella tutta la cronologia \\
+\hline
+GET & \texttt{/api/report/\{id\}} & Genera e scarica report PDF \\
+\hline
+GET & \texttt{/api/stats} & Statistiche dashboard \\
+\hline
+GET & \texttt{/api/browse} & File browser del sistema \\
+\hline
+GET & \texttt{/api/update-rules} & Aggiornamento regole \\
+\hline
+POST & \texttt{/api/update-system} & Aggiornamento sistema \\
+\hline
+GET & \texttt{/api/config} & Lettura configurazione \\
+\hline
+POST & \texttt{/api/config} & Salvataggio configurazione \\
+\hline
+\caption{Riferimento API REST}
+\label{tab:api}
+\end{longtable}
+
+
+% ═════════════════════════════════════════════════════════════════════════════
+\end{document}

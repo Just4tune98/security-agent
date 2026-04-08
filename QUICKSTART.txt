@@ -1,0 +1,62 @@
+===============================================================
+ SyntaX Security Agent V2  --  QUICKSTART
+ Polyglot SAST | Insider Threat | Secret Detection
+===============================================================
+
+REQUISITI
+---------
+- Windows 10/11 (64-bit)
+- Python 3.10 o superiore  --> https://python.org/downloads
+  IMPORTANTE: spunta "Add Python to PATH" durante l'installazione
+- Connessione internet solo per il primo setup (INSTALL.bat)
+
+---------------------------------------------------------------
+PRIMO AVVIO (nuovo PC)
+---------------------------------------------------------------
+1. Scompatta questo ZIP dove preferisci (es. C:\Tools\security-agent)
+2. Doppio click su  --> INSTALL.bat
+   (crea il virtual environment e installa le dipendenze ~2 min)
+3. Doppio click su  --> START.bat
+   (apre il browser su http://127.0.0.1:8000 automaticamente)
+
+---------------------------------------------------------------
+AVVII SUCCESSIVI
+---------------------------------------------------------------
+- Basta doppio click su  START.bat
+
+---------------------------------------------------------------
+TOOLS INCLUSI NEL PACCHETTO
+---------------------------------------------------------------
+  gitleaks.exe  - Secret scanning (Git history + files)
+  trivy.exe     - SCA + CVE scanning (Docker, packages)
+  Semgrep       - SAST engine (installato via pip)
+  pip-audit     - Python dependency audit
+
+---------------------------------------------------------------
+MODALITA' DI SCANSIONE
+---------------------------------------------------------------
+  AGGRESSIVA (default)
+    - Tutto viene segnalato
+    - Ideale per prima scansione / discovery
+
+  FILTERED / RECON MODE  (Settings -> Noise Filter ON)
+    - Filtro entropia per credenziali (evita falsi positivi)
+    - Skip cartelle test/example/fixture
+    - Severity ridotta per operazioni file comuni
+    - Ideale quando ci sono troppi falsi positivi
+
+---------------------------------------------------------------
+CHIUDERE IL SERVER
+---------------------------------------------------------------
+  - CTRL+C nel terminale aperto da START.bat
+  - Se la porta 8000 e' occupata:
+      netstat -ano | findstr :8000
+      taskkill /PID <numero> /F
+
+---------------------------------------------------------------
+PORTARE I REPORT
+---------------------------------------------------------------
+  I PDF dei report vengono salvati nella cartella del tool.
+  Il database storico scansioni e' in: security_agent.db
+
+===============================================================

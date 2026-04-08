@@ -1,0 +1,205 @@
+rules:
+  # ---------------------------------------------------------------------------
+  # 1. LDAP Injection (Hard)
+  # ---------------------------------------------------------------------------
+  - id: python-ldap-injection
+    pattern-either:
+      - pattern: "$OBJ.search_s(..., $FILTER)"
+      - pattern: "$OBJ.search(..., $FILTER)"
+      - pattern: "ldap.search(...)"
+    message: "LDAP Injection detected. Ensure the search filter is sanitized."
+    languages: [python]
+    severity: ERROR
+
+  # ---------------------------------------------------------------------------
+  # 2. S3 Public Access (Hard)
+  # ---------------------------------------------------------------------------
+  - id: python-s3-public-access
+    pattern-either:
+      - pattern: "$CLIENT.put_object(..., ACL='public-read')"
+      - pattern: "$CLIENT.create_bucket(..., ACL='public-read')"
+      - pattern: "$RES.Acl('public-read')"
+    message: "S3 Public Access detected (ACL='public-read')."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 3. NoSQL Injection (Hard)
+  # ---------------------------------------------------------------------------
+  - id: python-nosql-injection
+    pattern-either:
+      - pattern: "$DB.$COL.find_one($QUERY)"
+      - pattern: "$DB.$COL.find($QUERY)"
+      - pattern: "$DB.find_one($QUERY)"
+    message: "NoSQL Injection detected. Ensure query dictionary is not constructed from unsanitized input."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 4. Race Condition (ToCToU / Logic)
+  # ---------------------------------------------------------------------------
+  - id: python-race-condition
+    pattern-either:
+      # Use of sleep inside a logic block suggesting race manual test or timing window
+      - pattern: |
+          if $COND:
+              ...
+              time.sleep(...)
+              ...
+      - pattern: "threading.Thread(...)"
+    message: "Potential Race Condition detected (ToCToU or Threading)."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 5. Zip Slip
+  # ---------------------------------------------------------------------------
+  - id: python-zip-slip
+    patterns:
+      - pattern: "$ZIP.extractall(...)"
+      - pattern-not-inside: |
+          if ...:
+              $ZIP.extract(...)
+    message: "Zip Slip."
+    languages: [python]
+    severity: ERROR
+
+  # ---------------------------------------------------------------------------
+  # 6. Timing Attack
+  # ---------------------------------------------------------------------------
+  - id: python-timing-attack
+    patterns:
+      - pattern: "if $SECRET == $INPUT: ..."
+      - pattern-inside: |
+          def $FUNC(..., $SECRET, ...):
+              ...
+    message: "Timing Attack."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 7. CSV Injection
+  # ---------------------------------------------------------------------------
+  - id: python-csv-injection
+    pattern: "csv.writer(...)"
+    message: "CSV Injection."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 8. CORS Wildcard
+  # ---------------------------------------------------------------------------
+  - id: python-cors-wildcard
+    pattern: "Access-Control-Allow-Origin: *"
+    message: "CORS Wildcard."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 9. ReDoS
+  # ---------------------------------------------------------------------------
+  - id: python-redos-heuristic
+    pattern: "re.compile(...)"
+    message: "ReDoS."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 10. Mass Assignment
+  # ---------------------------------------------------------------------------
+  - id: python-mass-assignment
+    pattern: "$OBJ.update($DATA)"
+    message: "Mass Assignment."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 11. XXE
+  # ---------------------------------------------------------------------------
+  - id: python-xxe-aggressive
+    pattern: "lxml.etree.parse(...)"
+    message: "XXE."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 12. JWT None
+  # ---------------------------------------------------------------------------
+  - id: python-jwt-none-algo
+    pattern: "jwt.decode(...)"
+    message: "JWT None."
+    languages: [python]
+    severity: ERROR
+
+  # ---------------------------------------------------------------------------
+  # 13. Log Forging
+  # ---------------------------------------------------------------------------
+  - id: python-log-forging
+    patterns:
+      - pattern: "logging.$LEVEL(..., $INPUT, ...)"
+      - pattern-inside: |
+           def $FUNC(..., $INPUT, ...):
+               ...
+    message: "Log Forging."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 14. Open Redirect
+  # ---------------------------------------------------------------------------
+  - id: python-open-redirect
+    pattern: "flask.redirect(...)"
+    message: "Open Redirect."
+    languages: [python]
+    severity: WARNING
+
+  # ---------------------------------------------------------------------------
+  # 15. Insecure Temp
+  # ---------------------------------------------------------------------------
+  - id: python-temp-file
+    pattern: "tempfile.mktemp(...)"
+    message: "Temp File."
+    languages: [python]
+    severity: ERROR
+
+  # ---------------------------------------------------------------------------
+  # 16. Google API Key (Custom Aggressive)
+  # ---------------------------------------------------------------------------
+  - id: python-google-api-key-custom
+    patterns:
+      - pattern-regex: "AIza[0-9A-Za-z\\-_]{35}"
+    message: "Google API Key detected (Potential Hardcoded Secret)."
+    languages: [python]
+    severity: ERROR
+
+  # ---------------------------------------------------------------------------
+  # 17. Django Debug Mode (Settings)
+  # ---------------------------------------------------------------------------
+  - id: python-django-debug
+    patterns:
+      - pattern: "DEBUG = True"
+      - pattern-not-inside: |
+          if os.environ.get(...):
+              ...
+    message: "Django DEBUG mode enabled in code. Ensure this is disabled in production."
+    languages: [python]
+    severity: ERROR
+
+  # ---------------------------------------------------------------------------
+  # 18. Log Injection (Taint Analysis)
+  # ---------------------------------------------------------------------------
+  - id: python-log-injection-taint
+    mode: taint
+    pattern-sources:
+      - pattern: "request.headers.get(...)"
+      - pattern: "request.args.get(...)"
+      - pattern: "request.form.get(...)"
+      - pattern: "request.json.get(...)"
+    pattern-sinks:
+      - pattern: "logging.info(...)"
+      - pattern: "logging.warning(...)"
+      - pattern: "logging.error(...)"
+      - pattern: "logging.critical(...)"
+    message: "Log Injection (Forging) detected. User input is written specifically to logs without sanitization."
+    languages: [python]
+    severity: WARNING
